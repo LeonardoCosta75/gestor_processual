@@ -1225,7 +1225,7 @@ const PECAS=[
   tst.forEach((t,i)=>{const m=ti[0]*60+(ti[1]||0)+i*pa,hh=String(Math.floor(m/60)%24).padStart(2,'0')+':'+String(m%60).padStart(2,'0');h+=it(`A audiência para a inquirição d${artP(t)=='a'?'a':'o'} testemunha, ${nomeH(t)}, está marcada para o dia ${ext(tq)}, às ${hh} horas, ${loc}, sendo-lhe facultado assistir ao referido depoimento.`)});
   if(v.docs)h+=it(`Solicito, ainda, que compareça à inquirição com ${esc(v.docs)}.`);
   if(v.outras)h+=ps(v.outras);
-  return diex(c,nomeH(c.sdo)+(u?', '+u:''),'notificação prévia',h,aoA(c.sdo),anexosLst(v.anexos))+`<br><p>Declaro que tenho ciência em: ____/____/______ às ____:____ horas.</p><br><br><p class="c">${assinanteH(c.sdo)}<br>Sindicado</p>`},
+  return diex(c,nomeH(c.sdo)+(u?', '+u:''),'notificação prévia',h,aoA(c.sdo),anexosLst(v.anexos))+`<br><p>Declaro que tenho ciência em: ____/____/______ às ____:____ horas.</p><br><br><br><p class="c ci">${assinanteH(c.sdo)}<br>Sindicado</p>`},
  (c,v)=>D(v.quando)<uteis(c.d,3)?`A notificação do sindicado exige 3 dias úteis de antecedência. Audiência a partir de ${br(uteis(c.d,3))}.`:''],
 ['com_cmt','2. Despacho e notificações','DIEx: comandante (sindicado e testemunhas)',['despacho'],[['para','Destinatário','text','Sr Comandante imediato'],['militares','Militares, datas e horas (um por linha)','area','']],(c,v)=>diex(c,esc(v.para),'solicitação de comparecimento para inquirição',par('Solicito providenciar a notificação e o comparecimento dos militares abaixo para inquirição, na sindicância de que sou encarregado:')+ps(v.militares))],
 ['not_ofendido','2. Despacho e notificações','DIEx: notificação do ofendido',['despacho'],[['pessoa','Ofendido','pessoa'],...CAMPOS_AUD],(c,v)=>diex(c,srH(pes(v.pessoa)),'notificação para inquirição',par(`Venho, por meio deste, notificar Vossa Senhoria de que está marcada para o dia ${ext(v.quando)}, às ${v.hora} horas${noLocal(v)}, a fim de prestar declarações na sindicância instaurada pela ${portariaRef(c)}.`),aoA(pes(v.pessoa)))],
@@ -1574,7 +1574,7 @@ function pdfBlocos(html){
   if(el.querySelector('p,h4,table,div')){[...el.childNodes].forEach(f=>bloco(f,al));return}
   const o=runs(el,el.nodeName=='H4',undefined,false,el.nodeName=='H4');
   if(o.img)saida.push({k:'img',src:o.img});
-  if(o.r.length)saida.push({k:'p',al:al=='both'&&o.r.some(x=>x.br)?'left':al,ind:!!el.style.textIndent,lh:parseFloat(el.style.lineHeight)||0,pa:el.style.marginBottom?parseFloat(el.style.marginBottom):(el.nodeName=='H4'?1.5:null),r:o.r,sz:el.classList.contains('t')?10:12,s6:el.classList.contains('s6'),tail:el.classList.contains('k')||el.classList.contains('ass'),li:el.classList.contains('ax')?44.3:0})};
+  if(o.r.length)saida.push({k:'p',al:al=='both'&&o.r.some(x=>x.br)?'left':al,ind:!!el.style.textIndent,lh:parseFloat(el.style.lineHeight)||0,pa:el.style.marginBottom?parseFloat(el.style.marginBottom):(el.nodeName=='H4'?1.5:null),r:o.r,sz:el.classList.contains('t')?10:12,s6:el.classList.contains('s6'),ci:el.classList.contains('ci'),tail:el.classList.contains('k')||el.classList.contains('ass'),li:el.classList.contains('ax')?44.3:0})};
  [...raiz.childNodes].forEach(f=>bloco(f,'both'));return saida}
 const pdfImagem=()=>new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);
  res({b:Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)),w:c.width,h:c.height})};i.onerror=()=>res(null);i.src=BRASAO});
@@ -1617,6 +1617,8 @@ async function montarPdf(htmls,rodape,titulo,ids=[],opts={}){
       cel[k].forEach((l,j)=>escreve(l,'left',x+4,cw-8,y-3-(j+1)*LH+3.5))});y-=alt}
     y-=8;continue}
    const aft=x=>x.pa!=null?x.pa:(x.s6?6:ESP),z=b.sz||TAM,lh=z*(b.lh||1.15),ind=b.ind?REC:0,li=b.li||0,ls=quebrar(b.r,LW-li,ind,z);
+   const eCi=b.ci||(b.al=='center'&&b.r.length&&/^Sindicado$/.test(String(b.r[b.r.length-1].t||'').trim()));
+   if(eCi){if(y-(ls.length*lh)<MB)nova();if(!rop.length)y-=LH*3}
    let nk=0,unit=0;
    if(bi==ft-1&&ft<bl.length&&b.k=='p'){nk=Math.min(2,ls.length);const tH=bl.slice(ft).reduce((a,x)=>a+(x.k=='esp'?LH:x.k=='p'?(()=>{const zz=x.sz||TAM;return quebrar(x.r,LW,x.ind?REC:0,zz).length*zz*(x.lh||1.15)+aft(x)})():0),0);unit=nk*lh+aft(b)+tH}
    ls.forEach((l,j)=>{if(nk&&j==ls.length-nk&&y-unit<MB)nova();garante(lh);const rc=j==0?ind:0;escreve(l,b.al,ML+li+rc,LW-li-rc,y-lh+3.5);y-=lh});
