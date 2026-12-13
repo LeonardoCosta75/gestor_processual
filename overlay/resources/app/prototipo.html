@@ -1409,11 +1409,11 @@ const despAlegAuto=(c,v)=>{const P=c.s.pecas||[],L=id=>P.filter(p=>p.id==id),sd=
  return par(p1)
  +par(`Em observância aos princípios do contraditório e da ampla defesa, ${pl?'notifiquem-se os sindicados':'notifique-se o sindicado'} ${nm}, para, no prazo de 5 (cinco) dias corridos, contados da ciência, apresentar${pl?'em':''} alegações finais por escrito, caso ${pl?'queiram':'queira'}, sendo-lhe${pl?'s':''} facultada a vista dos autos ${loc}, pessoalmente ou por intermédio de advogado constituído.`)
  +par('Decorrido o prazo, com ou sem alegações finais, certifique-se o ocorrido e, em seguida, elabore-se o relatório da sindicância.')};
-const fatosApurados=(c,P)=>{
+const fatosApurados=(c,P,v0)=>{
  const ins=['inq_sindicado','inq_testemunha','inq_ofendido'],L=P.filter(x=>ins.includes(x.id)).sort((x,y)=>ins.indexOf(x.id)-ins.indexOf(y.id)||(x.data>y.data)-(x.data<y.data));
  if(!L.length)return [];
- const fl=x=>{const t=flTxt([x]);return t?` (${t})`:''};
- const frases=L.map(x=>{const v=x.v||{},sdoP=x.id=='inq_sindicado',pe=sdoP?(pes(v.sdo)||c.sdo):pes(v.pessoa);if(!pe)return '';
+ const v1=v0||{},fl=x=>{const t=flTxt([x]);return t?` (${t})`:''};
+ const frases=L.map((x,ix)=>{const v=x.v||{},sdoP=x.id=='inq_sindicado',pe=sdoP?(pes(v.sdo)||c.sdo):pes(v.pessoa);if(!pe)return '';
   const papel=sdoP?'sindicado':['testemunha','ofendido','denunciante'].includes(v.tipoInq)?v.tipoInq:(x.id=='inq_ofendido'?'ofendido':'testemunha'),f=artP(pe)=='a',o=f?'a':'o',
    rot={testemunha:'a testemunha',ofendido:f?'a ofendida':'o ofendido',denunciante:f?'a denunciante':'o denunciante',sindicado:f?'a sindicada':'o sindicado'}[papel],
    qs=linhas(v.perguntas).map(l=>{const [q,...r]=l.split('|');return [q.trim(),r.join('|').trim()]}).filter(z=>z[0]&&z[1]),
@@ -1421,7 +1421,10 @@ const fatosApurados=(c,P)=>{
   const resp=corpo.map((z,i)=>`${i?'perguntad'+o+' ':'perguntad'+o+' '}${esc(z[0])}, respondeu que ${esc(z[1].replace(/[.;]+$/,''))}`);
   const ult=fim?(/^n[ãa]o/i.test(fim[1])?'nada mais tendo a declarar':'acrescentou que '+esc(fim[1].replace(/[.;]+$/,''))):'';
   const partes=[...resp,ult].filter(Boolean);
-  return `Em inquirição, ${rot} ${nomeH(pe)}${fl(x)}${v.data||x.data?', em '+simples(D(x.data)):''}, ${partes.length?partes.join('; '):'prestou suas declarações'}.`}).filter(Boolean);
+  const rotD=rot.replace(/^a /,'da ').replace(/^o /,'do '),con=ix==0?'na inquirição':'Assim como a partir da inquirição';
+  return `${con} ${rotD} ${nomeH(pe)}${fl(x)}${v.data||x.data?', em '+simples(D(x.data)):''}, ${partes.length?partes.join('; '):'prestou suas declarações'}.`}).filter(Boolean);
+ if(v1.conc=='acid'){const an1=P.filter(x=>x.id=='anexo').sort((a,b)=>(a.k||0)-(b.k||0))[0],nA=((c.s.anexos||[])[0]||{}).nome,og=soTxt(v1.origem)?soTxt(v1.origem).replace(/[\s.;,]+$/,''):(nA?'em '+String(nA).replace(/[\s.;,]+$/,''):''),fo=an1?flTxt([an1]):'';
+  frases.push(`Constatou-se que o acidente ocorreu durante o cumprimento das atividades funcionais do militar, em horário e local de serviço, no desempenho de atividade autorizada e supervisionada. Verificou-se, também, que o acidente foi comunicado, por escrito, dentro do prazo previsto no § 2º, do art. 103, da Portaria DGP/C Ex nº 461, de 20 de setembro de 2023 (EB30-IR-20.016 — Instruções Reguladoras sobre Perícias Médicas e Acidentes em Serviço no Exército)${og?', conforme '+esc(og.replace(/^(no|na|em)\s+/i,''))+(fo?' ('+fo+')':''):''}.`)}
  return frases};
 const soTxt=h=>String(h||'').replace(/<\/p>\s*<p[^>]*>/gi,' ').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 const FUND_PAD='nos termos do item a), inciso I, do § 1º, do Art. 103 da Portaria DGP/C Ex nº 461, de 20 de setembro de 2023 (EB30-IR-20.016)',ORIGEM_PAD='no DIEx Simplificado nº 6422-DA/GabCmtEx, de 11 de setembro de 2025, do Sr Cel FULANO DE TAL, da Divisão Administrativa do Gabinete do Comando Exemplo';
@@ -1443,7 +1446,7 @@ const relatorioAuto=(c,v)=>{
  partes=[dx.length?'documentos expedidos e recebidos'+fl(dx):'',inq.length?'inquirições procedidas'+fl(inq):''].filter(Boolean),
  dilig=`Com o escopo de reunir novos elementos probatórios que pudessem esclarecer o fato objeto da presente sindicância, este encarregado houve por bem diligenciar${L('despacho').length?' conforme despacho'+despFl:''}${partes.length?', tendo sido procedidas as seguintes diligências: '+partes.join(' e '):''}.`,
  garantia=sd.length?par(`Foi assegurado ${sd.length>1?'aos sindicados':'ao sindicado'} o direito ao contraditório e à ampla defesa, conforme preconizado nas Instruções Gerais para a Elaboração de Sindicância no Âmbito do Exército Brasileiro — EB-10-IG-09.001.`):'',
- expo=par('Da análise de todas as peças que compõem a presente sindicância, restou apurado que:')+((v.expo||'').replace(/<[^>]*>/g,'').trim()?psR(v.expo):(fatosApurados(c,P).map(par).join('')||par('<i>[Descreva aqui os fatos apurados: data, hora e local, quem estava envolvido, como ocorreu, o socorro prestado e o que as inquirições esclareceram.]</i>')));
+ expo=(()=>{const ini='Da análise de todas as peças que compõem a presente sindicância, restou apurado que:',h=(v.expo||'').replace(/<[^>]*>|&nbsp;/g,'').trim()?psR(v.expo):fatosApurados(c,P,v).map(par).join('');if(!h)return par(ini)+par('<i>[Descreva aqui os fatos apurados: data, hora e local, quem estava envolvido, como ocorreu, o socorro prestado e o que as inquirições esclareceram.]</i>');const m=h.match(/^\s*<p[^>]*>([\s\S]*?)<\/p>/);return m?par(ini+' '+m[1].replace(/^\s+/,''))+h.slice(m[0].length):par(ini)+h})();
  const concl=(v.concTxt||'').replace(/<[^>]*>|&nbsp;/g,'').trim()?psR(v.concTxt):(relConcl(c,v).map(par).join('')||par('<i>[Redija a conclusão do relatório.]</i>'));
  return `<h4>RELATÓRIO</h4><br>`+H('I - INTRODUÇÃO')+par(intro)+H('II – DILIGÊNCIAS REALIZADAS')+par(dilig)+H('III – PARTE EXPOSITIVA')+garantia+expo+H('IV – PARTE CONCLUSIVA')+concl+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c)};
 const certidao=(c,v,base,oque,ref)=>titulo('CERTIDÃO',c)+par(`Certifico que, em ${dt(base)}, decorreu o prazo concedido ${ref}, ${esc(v.resultado)} ${oque}.`)+par('Do que, para constar, lavrei o presente termo.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c);
@@ -1648,14 +1651,14 @@ function abrirModalPeca(id,ed){if(!atual)return;sel_=id;pecaEd=ed||null;const d=
  (m.querySelector('input,textarea,select,.ed-t'))?.focus()}
 function relModal(f,novo){if(!f)return;
  const ped=(k)=>document.getElementById('n_p'+k);
- const val=()=>({conc:f.elements['conc'].value,ind:f.elements['ind']?f.elements['ind'].value:undefined,indic:(ped('indic')||{}).innerText||'',fund:(ped('fund')||{}).innerText||'',fato:(f.elements['fato']||{}).value||''}),
-  gera=()=>{const v=val(),cx=contexto(atual,{id:'relatorio',data:(f.elements['data']||{}).value||iso(new Date()),v,uid:pecaEd?pecaEd.uid:0});return {expo:fatosApurados(cx,atual.pecas||[]),concTxt:relConcl(cx,v)}},
+ const val=()=>({conc:f.elements['conc'].value,ind:f.elements['ind']?f.elements['ind'].value:undefined,indic:(ped('indic')||{}).innerText||'',fund:(ped('fund')||{}).innerText||'',fato:(f.elements['fato']||{}).value||'',origem:(ped('origem')||{}).innerText||''}),
+  gera=()=>{const v=val(),cx=contexto(atual,{id:'relatorio',data:(f.elements['data']||{}).value||iso(new Date()),v,uid:pecaEd?pecaEd.uid:0});return {expo:fatosApurados(cx,atual.pecas||[],v),concTxt:relConcl(cx,v)}},
   vazio=el=>!el.innerText.replace(/\s/g,''),
   html=l=>l.map(t=>`<p>${t}</p>`).join(''),
   poe=(k,l)=>{const el=ped(k);if(!el)return;el.innerHTML=html(l);el.dataset.auto=el.innerHTML;edSync('p'+k)},
   atualiza=(forca)=>{const g=gera();for(const k of ['expo','concTxt']){const el=ped(k);if(!el)continue;const suja=!vazio(el)&&el.innerHTML!==el.dataset.auto;if(!suja||forca)poe(k,g[k]);else if(k=='concTxt'&&(el.dataset.q!=='1')){el.dataset.q='1';confirmaDlg('Substituir o texto editado?','Você alterou a conclusão. Deseja trocá-la pelo texto gerado para a opção escolhida? As suas alterações serão perdidas.','Substituir',()=>{el.dataset.q='';poe(k,g[k])},()=>{el.dataset.q=''})}}};
  if(novo){const tm=temaDe(atual),o=ped('origem'),fu=ped('fund');if(o&&vazio(o)){o.innerHTML='<p>'+ORIGEM_PAD+'</p>';edSync('porigem')}if(fu&&vazio(fu)){fu.innerHTML='<p>'+esc((tm&&tm.fund)||FUND_PAD)+'</p>';edSync('pfund')}atualiza(true)}else{const g=gera();for(const k of ['expo','concTxt']){const el=ped(k);if(el&&vazio(el))poe(k,g[k])}}
- f.querySelectorAll('[name=conc],[name=ind],[name=fato]').forEach(e=>e.addEventListener('change',()=>atualiza(false)));let tmr;['fund','indic'].forEach(k=>{const e2=ped(k);if(e2)e2.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>atualiza(false),400)})})}
+ f.querySelectorAll('[name=conc],[name=ind],[name=fato]').forEach(e=>e.addEventListener('change',()=>atualiza(false)));let tmr;['fund','indic','origem'].forEach(k=>{const e2=ped(k);if(e2)e2.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>atualiza(false),400)})})}
 function fechaModalPeca(){const m=document.getElementById('modal-peca');if(m)m.innerHTML='';pecaEd=null}
 const ABRE=['capa','abertura','portaria','juntada','anexo'];
 function editarPeca(){if(!peca)return;if(ABRE.includes(peca.id)){editarTexto();return}abrirModalPeca(peca.id,peca)}
