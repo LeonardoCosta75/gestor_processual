@@ -1,0 +1,5 @@
+# Dados e arquivos locais (pessoais/sensíveis): nunca versionar
+app-laravel/
+*.sqlite
+*.bak
+.DS_Store
