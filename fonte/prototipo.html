@@ -221,6 +221,7 @@ body.recolhido #rec{left:80px}}
 .folha-ed{font-size:16px;padding:38px 57px 76px 113px;text-align:justify}.folha-ed .c{text-align:center}.folha-ed .d{text-align:right}.folha-ed p{margin:0 0 1.15em}.folha-ed p.s6{margin-bottom:6pt}.folha-ed p.t{font-size:10pt;line-height:1.15}.folha-ed p[style*=indent]{text-indent:57px!important}.folha-ed img{width:76px;max-width:none}.folha-ed h4{text-align:center;text-decoration:underline;margin:10px 0 2px}
 #edoc .edoc-col{width:794px;max-width:100%;margin:0 auto;background:#fff;color:#111;box-shadow:0 2px 14px #0003;padding:30px 0 0}#edoc .edoc-topo{font:16px/1.15 "Times New Roman",serif;padding:8px 57px 0 113px;pointer-events:none;user-select:none}#edoc .edoc-topo .c{text-align:center;margin:0 0 1.15em}#edoc .edoc-topo p.t{font-size:10pt}#edoc .edoc-topo img{width:76px}#edoc .edoc-col .folha-ed{box-shadow:none;outline:none;margin:0;width:auto;min-height:60vh;padding-top:0}#edoc .ed-q .ql-toolbar{position:sticky;top:0;z-index:3;background:var(--sup2)}#edoc .ed-q .ql-editor{min-height:60vh;max-height:none;overflow:visible;background:#fff;color:#111}#edoc .ed-q .ql-container{border-top:1px solid var(--linha)}
 #edoc .ed-q .ql-editor{padding:12px 57px 76px 113px;font-size:16px}
+.ed-q .ql-editor p,.folha-ed p{text-indent:57px}.ed-q .ql-editor p.pc-n,.ed-q .ql-editor p.pc-s6,.ed-q .ql-editor p.pc-t,.ed-q .ql-editor p.pc-k,.ed-q .ql-editor p.pc-ass,.ed-q .ql-editor p.pc-l,.folha-ed p.pc-n,.folha-ed p.pc-s6,.folha-ed p.pc-t,.folha-ed p.pc-k,.folha-ed p.pc-ass,.folha-ed p.pc-l{text-indent:0}.ed-q .ql-editor p.pc-l,.folha-ed p.pc-l{text-align:left}.ed-q .ql-editor p.pc-s6,.folha-ed p.pc-s6{margin-bottom:6pt}.ed-q .ql-editor p.pc-t,.folha-ed p.pc-t{font-size:10pt;line-height:1.15}.ed-q .ql-editor p.ql-align-center,.ed-q .ql-editor p.ql-align-right,.folha-ed p.ql-align-center,.folha-ed p.ql-align-right{text-indent:0}.folha-ed p.ql-align-center{text-align:center}.folha-ed p.ql-align-right{text-align:right}.ed-q .ql-editor p.pc-h,.folha-ed p.pc-h{margin:10px 0 2px;text-indent:0}.ed-q .ql-editor p.pl-1{line-height:1}.ed-q .ql-editor p.pl-115{line-height:1.15}.ed-q .ql-editor p.pl-15{line-height:1.5}.ed-q .ql-editor p.pl-2{line-height:2}.ed-q .ql-editor p.pa-0{margin-bottom:0}.ed-q .ql-editor p.pa-6{margin-bottom:6pt}.ed-q .ql-editor p.pa-12{margin-bottom:12pt}.ed-q .ql-editor p.pa-18{margin-bottom:18pt}.ed-q .ql-editor p.pa-24{margin-bottom:24pt}.edoc-esp{display:inline-flex;gap:6px;align-items:center;font-size:13px}.edoc-esp select{padding:3px 6px;border:1px solid var(--linha);border-radius:6px;background:var(--sup);color:var(--tinta);font:inherit}.ed-q .ql-editor p:has(>br:only-child),.folha-ed p:has(>br:only-child){margin:0}
 #edoc .edoc-qtb{background:var(--sup2);border-bottom:1px solid var(--linha);padding:0 16px}#edoc .edoc-qtb .ql-toolbar.ql-snow{border:0;background:transparent;padding:6px 0;position:static;max-width:794px;margin:0 auto}#edoc .ed-q .ql-container{border-top:0}
 .rg-w{position:relative;height:62px;margin:14px 8px 28px}.rg-w.vz{height:44px}
 .rg{position:absolute;inset:18px 0 18px;display:flex;align-items:flex-end}
@@ -500,7 +501,7 @@ const BRASAO='data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAANcAAADjCAIAAACZ9BZZ
 const db={om:[{id:1,nome:'Organização Militar Exemplo',sigla:'OM Ex',cidade:'Brasília, DF',cab:['ORGANIZAÇÃO MILITAR EXEMPLO']}],
  pes:[{id:1,nome:'FULANO DE TAL',posto:'Cel',cargo:'Comandante da OM Exemplo',omv:'1',guerra:'FULANO'},{id:2,nome:'BELTRANO DA SILVA',posto:'S Ten',cargo:''},{id:3,nome:'CICRANO DE SOUZA',posto:'Sd',cargo:''}],sind:[],feriados:['2026-12-25']};
 try{const g=JSON.parse(localStorage.getItem('sindi'));if(g)Object.assign(db,g)}catch(e){}
-db.pes.forEach(p=>{p.nome=(p.nome||'').toUpperCase();if(p.guerra)p.guerra=p.guerra.toUpperCase();if((p.papeis||[]).includes('aut')&&!p.omv&&db.om.length==1)p.omv=String(db.om[0].id)});
+db.pes.forEach(p=>{p.nome=(p.nome||'').replace(/\s+/g,' ').trim().toUpperCase();if(p.guerra)p.guerra=p.guerra.toUpperCase();if((p.papeis||[]).includes('aut')&&!p.omv&&db.om.length==1)p.omv=String(db.om[0].id)});
 let semArmaz=false;let gravar=()=>{try{localStorage.setItem('sindi',JSON.stringify(db));semArmaz=false}catch(e){semArmaz=true}};
 const FIXAS=['MINISTÉRIO DA DEFESA','EXÉRCITO BRASILEIRO'];
 const variaveis=l=>l.map(x=>x.trim()).filter(x=>x&&!FIXAS.includes(x.toUpperCase()));
@@ -526,9 +527,9 @@ function casaGuerra(nome,guerra){
  const r=(gi,ni)=>{if(gi==gt.length)return [];const g=nrmG(gt[gi]);if(!g)return r(gi+1,ni);
   for(let j=ni;j<nt.length;j++){const n=nrmG(nt[j]);let t=null;if(n==g)t='w';else if(g.length==1&&n[0]==g)t='i';if(!t)continue;const resto=r(gi+1,j+1);if(resto)return [[j,t],...resto]}return null};
  return r(0,0)}
-const negGuerra=p=>{const nome=p.nome.toUpperCase(),m=p.tipo!='civil'&&casaGuerra(nome,p.guerra);if(!m)return esc(nome);
+const negGuerra=p=>{const nome=nm(p).toUpperCase(),m=p.tipo!='civil'&&casaGuerra(nome,p.guerra);if(!m)return esc(nome);
  const mp=new Map(m);return nome.trim().split(/\s+/).map((t,k)=>{const x=mp.get(k);return x=='w'?`<b>${esc(t)}</b>`:x=='i'?`<b>${esc(t[0])}</b>${esc(t.slice(1))}`:esc(t)}).join(' ')};
-const nomeH=p=>esc(p.posto)+' '+negGuerra(p),assinanteH=p=>p.tipo=='civil'?esc(p.nome.toUpperCase()):negGuerra(p)+' – '+esc(p.posto);
+const nomeH=p=>esc(p.posto)+' '+negGuerra(p),assinanteH=p=>p.tipo=='civil'?esc(nm(p).toUpperCase()):negGuerra(p)+' – '+esc(p.posto);
 const srH=p=>(['Sra','Srta','Dra','Profª'].includes(p.posto)?'Sra ':'Sr ')+nomeH(p), minI=t=>t?t[0].toLowerCase()+t.slice(1):t;
 const aoA=p=>['Sra','Srta','Dra','Profª'].includes(p.posto)?'À':'Ao';
 let sel_=null,tela='Painel',atual=null,edit=null,peca=null,aba='pecas';try{aba=localStorage.getItem('sindi_aba')=='mesa'?'mesa':'pecas'}catch(e){}
@@ -559,7 +560,7 @@ function oitivaTarde(receb,reserva){const fim=corridos(receb,30);
   const r=uteis(corridos(uteis(uteis(x,3),1),5),reserva);if(r<=fim)return x}return null}
 const campo=(n,r,v='',t='text')=>`<label>${r}</label><input name="${n}" type="${t}" value="${esc(v)}">`;
 const sel=(n,r,l,f)=>`<label>${r}</label><select name="${n}"><option value="">Selecione</option>${l.map(o=>`<option value="${o.id}">${esc(f(o))}</option>`).join('')}</select>`;
-const pes=id=>db.pes.find(p=>p.id==id),nomeP=p=>p.posto+' '+p.nome.toUpperCase();
+const pes=id=>db.pes.find(p=>p.id==id),nm=p=>String(p.nome||'').replace(/\s+/g,' ').trim(),nomeP=p=>p.posto+' '+nm(p).toUpperCase();
 const PAPEIS={aut:'Autoridade instauradora',sdt:'Sindicante',sdo:'Sindicado',ofe:'Ofendido ou denunciante',tst:'Testemunha'};
 const sdosDe=s=>s.sdos&&s.sdos.length?s.sdos:(s.sdo?[s.sdo]:[]);
 const nomesSdo=s=>sdosDe(s).map(i=>nomeP(pes(i))).join('; ');
@@ -929,7 +930,7 @@ const opcK=k=>`<option value="">${elegiveis(k).length?'Selecione a pessoa':'Nenh
 const pessoaN=(k,rot,dica)=>campoN(k,rot,`<div class="par"><select id="n_${k}" name="${k}">${opcK(k)}</select>${iconeNova(k)}</div><div class="quem" id="q_${k}"></div>`,dica);
 const EIC=d=>`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">${d}</svg>`;
 const EDB=[['bold','Negrito','<b>N</b>'],['italic','Itálico','<i>I</i>'],['underline','Sublinhado','<u>S</u>'],['justifyLeft','Alinhar à esquerda',EIC('<path d="M4 6h16M4 10h10M4 14h16M4 18h10"/>')],['justifyCenter','Centralizar',EIC('<path d="M4 6h16M7 10h10M4 14h16M7 18h10"/>')],['justifyRight','Alinhar à direita',EIC('<path d="M4 6h16M10 10h10M4 14h16M10 18h10"/>')],['justifyFull','Justificar',EIC('<path d="M4 6h16M4 10h16M4 14h16M4 18h16"/>')]].map(([c,t,h])=>`<button type="button" class="ed-btn" data-tip="${t}" aria-label="${t}" onmousedown="event.preventDefault()" onclick="edCmd('${c}')">${h}</button>`).join('');
-function limpaHtml(raiz){
+function limpaHtml(raiz,semRecuo){
  const bl=[];let buf='';
  const fmt=(t,f)=>{if(!t)return '';if(f.u)t=`<u>${t}</u>`;if(f.i)t=`<i>${t}</i>`;if(f.b)t=`<b>${t}</b>`;return t};
  const inl=(no,f)=>[...no.childNodes].map(n=>{
@@ -942,14 +943,27 @@ function limpaHtml(raiz){
  const flush=al=>{if(buf)bl.push({al,h:buf});buf=''};
  const varre=(no,al)=>{for(const n of no.childNodes){
   if(n.nodeType==1&&/^(OL|UL)$/.test(n.nodeName)){flush(al);let k=0;for(const li of n.children){if(li.nodeName!='LI')continue;k++;const rec=(/ql-indent-(\d)/.exec(li.getAttribute('class')||'')||[0,0])[1];const mk=n.nodeName=='OL'&&li.getAttribute('data-list')!='bullet'?k+'. ':'\u2022 ';bl.push({al:'left',h:'\u00a0\u00a0\u00a0\u00a0'.repeat(rec)+mk+inl(li,{}),lista:1})}}
-  else if(n.nodeType==1&&/^(DIV|P|H[1-6]|BLOCKQUOTE|PRE)$/.test(n.nodeName)){flush(al);const a=alDe(n,al);if(n.querySelector('div,p')){varre(n,a);flush(a)}else bl.push({al:a,h:inl(n,/^H/.test(n.nodeName)?{b:true}:{})})}
+  else if(n.nodeType==1&&/^(DIV|P|H[1-6]|BLOCKQUOTE|PRE)$/.test(n.nodeName)){flush(al);const a=alDe(n,al);if(n.querySelector('div,p')){varre(n,a);flush(a)}else bl.push({al:a,h:inl(n,/^H/.test(n.nodeName)?{b:true}:{}),pc:(/(?:^|\s)pc-(i|n|l|s6|t|k|ass|h)(?:\s|$)/.exec(n.getAttribute('class')||'')||[])[1],pl:(/(?:^|\s)pl-(1|115|15|2)(?:\s|$)/.exec(n.getAttribute('class')||'')||[])[1],pa:(/(?:^|\s)pa-(\d+)(?:\s|$)/.exec(n.getAttribute('class')||'')||[])[1]})}
   else buf+=inl({childNodes:[n]},{})}};
  varre(raiz,'both');flush('both');
  while(bl.length&&/^(<br>)*$/.test(bl[bl.length-1].h))bl.pop();
- return bl.map(b=>{let h=b.h.replace(/(<br>)+$/,'')||'<br>';
-  return b.al=='center'?`<p class="c">${h}</p>`:b.al=='right'?`<p class="d">${h}</p>`:b.al=='left'?`<p class="l">${h}</p>`:`<p style="text-indent:50px">${h}</p>`}).join('')}
-const paraQuill=h=>h.replace(/<p class="c">/g,'<p class="ql-align-center">').replace(/<p class="d">/g,'<p class="ql-align-right">').replace(/<p (class="l"|style="[^"]*")>/g,'<p>');
-const doQuill=h=>{const d=document.createElement('div');d.innerHTML=h;return limpaHtml(d)};
+ return bl.map(b=>{if(/^(<br>)+$/.test(b.h)&&!b.lista)return b.h;let h=b.h.replace(/(<br>)+$/,'')||'<br>';
+  if(b.pc=='h')return `<h4>${h}</h4>`;
+  const al=b.pc=='l'&&b.al=='both'?'left':b.al,cl=[al=='center'?'c':al=='right'?'d':al=='left'?'l':''].filter(Boolean);
+  if(['s6','t','k','ass'].includes(b.pc))cl.push(b.pc);
+  const ind=al=='both'&&(b.pc=='i'||(!b.pc&&!semRecuo)),st=[];
+  if(ind)st.push('text-indent:50px');if(b.pl)st.push('line-height:'+LHV[b.pl]);if(b.pa!=null)st.push('margin-bottom:'+b.pa+'pt');
+  return `<p${cl.length?` class="${cl.join(' ')}"`:''}${st.length?` style="${st.join(';')}"`:''}>${h}</p>`}).join('')}
+const LHM={'1':'1','1.15':'115','1.5':'15','2':'2'},LHV={'1':1,'115':1.15,'15':1.5,'2':2};
+const paraQuill=h=>h.replace(/<p(?: class="([^"]*)")?(?: style="([^"]*)")?>/g,(m,cl,st)=>{const c=(cl||'').split(/\s+/).filter(Boolean),o=[];st=st||'';
+ if(c.includes('c'))o.push('ql-align-center');if(c.includes('d'))o.push('ql-align-right');
+ const ex=['h','t','k','ass','s6','l'].find(x=>c.includes(x));
+ const pc=ex||(/indent/.test(st)?'i':(c.includes('c')||c.includes('d')?'':'n'));if(pc)o.push('pc-'+pc);
+ const lh=/line-height:\s*([\d.]+)/.exec(st);if(lh&&LHM[+lh[1]])o.push('pl-'+LHM[+lh[1]]);
+ const pa=/margin-bottom:\s*(\d+)pt/.exec(st);if(pa&&[0,6,12,18,24].includes(+pa[1]))o.push('pa-'+pa[1]);
+ return `<p class="${o.join(' ')}">`});
+function regPc(){if(regPc.ok||!(window.VueQuill&&VueQuill.Quill))return;try{const Q=VueQuill.Quill,P=Q.import('parchment');Q.register(new P.Attributor.Class('pc','pc',{scope:P.Scope.BLOCK,whitelist:['i','n','l','s6','t','k','ass','h']}),true);Q.register(new P.Attributor.Class('pl','pl',{scope:P.Scope.BLOCK,whitelist:['1','115','15','2']}),true);Q.register(new P.Attributor.Class('pa','pa',{scope:P.Scope.BLOCK,whitelist:['0','6','12','18','24']}),true);regPc.ok=1}catch(e){}}
+const doQuill=(h,sr)=>{const d=document.createElement('div');d.innerHTML=h;return limpaHtml(d,sr)};
 const appQ={};
 const txtPlano=h=>{const d=document.createElement('div');d.innerHTML=h;return ([...d.querySelectorAll('p')].map(x=>x.textContent.trim()).filter(Boolean).join(' ')||d.textContent.trim()).replace(/\u00a0/g,' ').replace(/\s+/g,' ')};
 const edSet=(k,h)=>{if(k=='objeto'){rasc.objetoH=h;rasc.objeto=txtPlano(h)}else{if(k=='texto'&&rasc.textoAuto&&txtPlano(h)!==txtPlano(modeloPortaria()))rasc.textoAuto=false;rasc[k]=h}};
@@ -962,7 +976,7 @@ function montaEditor(k='texto'){const host=document.getElementById('n_'+k);
  try{if(appQ[k])appQ[k].unmount()}catch(e){}
  host.removeAttribute('contenteditable');host.removeAttribute('data-ph');host.className='ed-q';host.innerHTML='';
  const ed=host.closest('.ed'),bar=ed&&ed.querySelector('.ed-b');if(ed)ed.classList.add('q-on');
- const {createApp,ref}=Vue;
+ regPc();const {createApp,ref}=Vue;
  const c=ref(paraQuill(edGet(k)));cQ[k]=c;const mudou=h=>{c.value=h;const n=doQuill(h);if(n!==edGet(k)){edSet(k,n);pinta()}},toca=()=>{tocados.add(k);pinta()};
  appQ[k]=createApp({render:()=>Vue.h(VueQuill.QuillEditor,{content:c.value,contentType:'html',theme:'snow',toolbar:'full',placeholder:k=='objeto'?'Ex.: averiguar se...':'Escreva aqui o texto da portaria...','onUpdate:content':mudou,onBlur:toca})});
  appQ[k].mount(host);setTimeout(()=>titulosQuill(host),80)}
@@ -1189,7 +1203,7 @@ const certidao=(c,v,base,oque,ref)=>titulo('CERTIDÃO',c)+par(`Certifico que, em
 
 // [id, fase, nome, pré-requisitos, campos, texto, validação]
 const PECAS=[
-['capa','1. Abertura da Sindicância','Autos',[],[],c=>`<br><br><h4>AUTOS DE SINDICÂNCIA</h4><br><br><br><p>NUP: ${esc(c.s.nup)}</p><p>SINDICANTE: ${assinanteH(c.sdt)}</p><p>SINDICADO${c.sdos.length>1?'S':''}: ${c.sdos.map(x=>assinanteH(x)).join('; ')}</p>${c.s.objetoH?`<p>OBJETO: </p>`.replace('</p>','')+c.s.objetoH.replace(/^<p[^>]*>/,''):`<p>OBJETO: ${esc(c.s.objeto)}</p>`}`],
+['capa','1. Abertura da Sindicância','Autos',[],[],c=>`<br><br><h4><u>AUTOS DE SINDICÂNCIA</u></h4><br><br><br><p>NUP: ${esc(c.s.nup)}</p><p>SINDICANTE: ${assinanteH(c.sdt)}</p><p>SINDICADO${c.sdos.length>1?'S':''}: ${c.sdos.map(x=>assinanteH(x)).join('; ')}</p>${c.s.objetoH?`<p>OBJETO: </p>`.replace('</p>','')+c.s.objetoH.replace(/^<p[^>]*>/,''):`<p>OBJETO: ${esc(c.s.objeto)}</p>`}`],
 ['abertura','1. Abertura da Sindicância','Termo de abertura',['capa'],[['receb','Data de recebimento da portaria','date']],(c,v)=>termoSimples(c,'TERMO DE ABERTURA',`em cumprimento ao determinado na ${portariaRef(c)}, do ${esc(c.aut.cargo)}, recebida em ${ext(v.receb)}, faço a abertura dos trabalhos atinentes à presente sindicância, iniciando-se nesta data o prazo de 30 (trinta) dias corridos para a conclusão dos trabalhos`),(c,v)=>!/^\d{4}-\d\d-\d\d$/.test(v.receb||'')?'Informe a data de recebimento da portaria.':v.receb<c.s.data?'O recebimento não pode ser anterior à data da portaria.':''],
 ['juntada','1. Abertura da Sindicância','Juntada',['abertura'],[],c=>{const it=[`${portariaRef(c)}, do ${srH(c.aut)}, ${esc(c.aut.cargo)}`,...(c.s.anexos||[]).map(x=>esc(x.nome.replace(/[\s.;,]+$/,'')))];return titulo('JUNTADA',c)+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, faço a juntada aos autos da presente sindicância dos documentos a seguir especificados, do que, para constar, lavrei o presente termo.`)+it.map((t,i)=>`<p>${i+1}. ${t}${i==it.length-1?'.':i==it.length-2?'; e':';'}</p>`).join('')+doSind(c)}],
 ['portaria','1. Abertura da Sindicância','Portaria',[],[],c=>`<p><b>Portaria nº ${esc(portariaNum(c.s,c.om))}<br>NUP: ${esc(c.s.nup)}</b></p><p class="d">${esc(localOm(c.om))}, ${ext(c.s.data)}.</p><p class="s6"><b>Do</b> ${esc(c.aut.cargo)}</p><p class="s6"><b>Ao</b> ${srH(c.sdt)}</p><p><b>Assunto:</b> ${esc(minI(c.s.assunto||'Instauração de sindicância'))}</p><br>`+(c.s.texto||par(`Instauro a presente sindicância com o objetivo de ${esc(c.s.objeto.replace(/[. ]+$/,''))}, delegando-vos, para este fim, as atribuições que me competem, devendo os trabalhos ser concluídos no prazo de 30 (trinta) dias corridos, contados da data do recebimento desta Portaria.`))+((c.s.anexos||[]).length?`<p>Anexos:<br>${c.s.anexos.map((a,k,v)=>`${k+1}) ${esc(a.nome.replace(/[\s.;,]+$/,''))}${k==v.length-1?'.':k==v.length-2?'; e':';'}`).join('<br>')}</p>`:'')+daAut(c)],
@@ -1314,13 +1328,15 @@ const TBD=[['bold','Negrito (Ctrl+B)','<b>N</b>'],['italic','Itálico (Ctrl+I)',
 function editarTexto(){if(!peca||document.getElementById('edoc'))return;const pc=peca,s=atual;let full;try{full=folha(s,pc)}catch(e){full=''}
  const tp=topo(s),temTopo=full.startsWith(tp),corpo=temTopo?full.slice(tp.length):full;
  const dados=['portaria','anexo'].includes(pc.id),campos=['capa','abertura'].includes(pc.id);
- const ini=paraQuill(corpo.replace(/<h4>([\s\S]*?)<\/h4>/g,'<p class="c"><b><u>$1</u></b></p>'));
+ const ini=paraQuill(corpo.replace(/<h4>([\s\S]*?)<\/h4>/g,'<p class="c h"><b><u>$1</u></b></p>'));
  const quill=!!(window.Vue&&window.VueQuill);
  const o=document.createElement('div');o.id='edoc';o.setAttribute('role','dialog');o.setAttribute('aria-modal','true');o.setAttribute('aria-label','Editar o texto do documento');
- o.innerHTML=`<div class="edoc-bar"><b>Editar o texto: ${esc(def(pc.id)[2])}</b>${quill?'':`<span class="edoc-tb" role="toolbar">${TBD.map(t=>t?`<button type="button" class="tb" data-ec="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${t[2]}</button>`:'<i class="sep"></i>').join('')}</span>`}<span class="edoc-ac">${dados?'<button type="button" class="sec" id="ed-dados">Editar dados do caso</button>':''}${campos?'<button type="button" class="sec" id="ed-campos">Editar campos</button>':''}${pc.htmlEd?'<button type="button" class="sec" id="ed-rest">Restaurar texto gerado</button>':''}<button type="button" class="sec" id="ed-canc">Cancelar</button><button type="button" id="ed-salva">Salvar texto</button></span></div>${quill?'<div class="edoc-qtb" id="edoc-qtb"></div>':''}<div class="edoc-w"><div class="edoc-col">${temTopo?`<div class="edoc-topo" aria-hidden="true">${tp}</div>`:''}<div id="edoc-f" class="${quill?'ed-q':'folha-ed'}" ${quill?'':'contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texto do documento"'}>${quill?'':ini}</div></div></div><p class="edoc-n">O cabeçalho (brasão e órgão) é fixo. ${dados?'Se você alterar os dados do caso, o texto volta ao gerado.':'Se depois você editar os campos da peça, o texto volta ao gerado.'}</p>`;
+ o.innerHTML=`<div class="edoc-bar"><b>Editar o texto: ${esc(def(pc.id)[2])}</b>${quill?`<span class="edoc-esp"><label>Entrelinhas <select id="ed-lh" aria-label="Espaço entre as linhas"><option value="">Padrão</option><option value="1">Simples</option><option value="115">1,15</option><option value="15">1,5</option><option value="2">Duplo</option></select></label><label>Após o parágrafo <select id="ed-pa" aria-label="Espaço depois do parágrafo"><option value="">Padrão</option><option value="0">0 pt</option><option value="6">6 pt</option><option value="12">12 pt</option><option value="18">18 pt</option><option value="24">24 pt</option></select></label></span>`:`<span class="edoc-tb" role="toolbar">${TBD.map(t=>t?`<button type="button" class="tb" data-ec="${t[0]}" title="${t[1]}" aria-label="${t[1]}">${t[2]}</button>`:'<i class="sep"></i>').join('')}</span>`}<span class="edoc-ac">${dados?'<button type="button" class="sec" id="ed-dados">Editar dados do caso</button>':''}${campos?'<button type="button" class="sec" id="ed-campos">Editar campos</button>':''}${pc.htmlEd?'<button type="button" class="sec" id="ed-rest">Restaurar texto gerado</button>':''}<button type="button" class="sec" id="ed-canc">Cancelar</button><button type="button" id="ed-salva">Salvar texto</button></span></div>${quill?'<div class="edoc-qtb" id="edoc-qtb"></div>':''}<div class="edoc-w"><div class="edoc-col">${temTopo?`<div class="edoc-topo" aria-hidden="true">${tp}</div>`:''}<div id="edoc-f" class="${quill?'ed-q':'folha-ed'}" ${quill?'':'contenteditable="true" spellcheck="true" role="textbox" aria-multiline="true" aria-label="Texto do documento"'}>${quill?'':ini}</div></div></div><p class="edoc-n">O cabeçalho (brasão e órgão) é fixo. ${dados?'Se você alterar os dados do caso, o texto volta ao gerado.':'Se depois você editar os campos da peça, o texto volta ao gerado.'}</p>`;
  document.body.append(o);document.body.classList.add('edoc-on');const f=o.querySelector('#edoc-f');let val=ini,app=null;
- if(quill){const {createApp,ref}=Vue,c=ref(ini);app=createApp({render:()=>Vue.h(VueQuill.QuillEditor,{content:c.value,contentType:'html',theme:'snow',toolbar:'full','onUpdate:content':h=>{val=h}})});app.mount(f);const tb=f.querySelector('.ql-toolbar'),dst=o.querySelector('#edoc-qtb');if(tb&&dst)dst.append(tb);setTimeout(()=>{const q=f.querySelector('.ql-editor');if(q)q.focus()},50)}else f.focus();
+ if(quill){regPc();const {createApp,ref}=Vue,c=ref(ini),qr=ref(null);window.__qr=qr;app=createApp({render:()=>Vue.h(VueQuill.QuillEditor,{ref:qr,content:c.value,contentType:'html',theme:'snow',toolbar:'full','onUpdate:content':h=>{val=h}})});app.mount(f);const tb=f.querySelector('.ql-toolbar'),dst=o.querySelector('#edoc-qtb');if(tb&&dst)dst.append(tb);setTimeout(()=>{const q=f.querySelector('.ql-editor');if(q)q.focus()},50)}else f.focus();
  const fecha=()=>{try{if(app)app.unmount()}catch(e){}o.remove();document.body.classList.remove('edoc-on');document.removeEventListener('keydown',tec,true)};
+ const fmtEsp=(n,v)=>{const q=window.__qr&&window.__qr.value&&window.__qr.value.getQuill&&window.__qr.value.getQuill();if(!q)return;q.getSelection(true);q.format(n,v||false,'user')};
+ o.addEventListener('change',e=>{const t=e.target;if(t.id=='ed-lh')fmtEsp('pl',t.value);if(t.id=='ed-pa')fmtEsp('pa',t.value)});
  const tec=e=>{if(e.key=='Escape'){e.preventDefault();fecha()}};document.addEventListener('keydown',tec,true);
  if(!quill){f.addEventListener('paste',e=>{e.preventDefault();document.execCommand('insertText',false,(e.clipboardData||window.clipboardData).getData('text/plain'))});o.addEventListener('mousedown',e=>{if(e.target.closest('[data-ec]'))e.preventDefault()})}
  o.addEventListener('click',e=>{const t=e.target,bt=t.closest('[data-ec]');
@@ -1329,7 +1345,7 @@ function editarTexto(){if(!peca||document.getElementById('edoc'))return;const pc
   if(t.closest('#ed-dados')){fecha();editarSind(db.sind.indexOf(s));return}
   if(t.closest('#ed-campos')){fecha();abrirModalPeca(pc.id,pc);return}
   if(t.closest('#ed-rest')){delete pc.htmlEd;gravar();fecha();ver();return}
-  if(t.closest('#ed-salva')){const h=quill?val:f.innerHTML;pc.htmlEd=(temTopo?tp:'')+doQuill(h);gravar();fecha();ver()}})}
+  if(t.closest('#ed-salva')){const h=quill?val:f.innerHTML;pc.htmlEd=(temTopo?tp:'')+doQuill(h,pc.id=='capa');gravar();fecha();ver()}})}
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&document.querySelector('#modal-peca .fundo'))fechaModalPeca()});
 const numDesp=(s,p)=>s.pecas.filter(x=>x.id=='despacho').indexOf(p)+1;
 const paginasW=()=>[...document.querySelectorAll('#folhas .pagina-w')];
@@ -1496,7 +1512,7 @@ function pdfBlocos(html){
   if(el.querySelector('p,h4,table,div')){[...el.childNodes].forEach(f=>bloco(f,al));return}
   const o=runs(el,el.nodeName=='H4');
   if(o.img)saida.push({k:'img',src:o.img});
-  if(o.r.length)saida.push({k:'p',al:al=='both'&&o.r.some(x=>x.br)?'left':al,ind:!!el.style.textIndent,r:o.r,sz:el.classList.contains('t')?10:12,s6:el.classList.contains('s6'),tail:el.classList.contains('k')||el.classList.contains('ass')})};
+  if(o.r.length)saida.push({k:'p',al:al=='both'&&o.r.some(x=>x.br)?'left':al,ind:!!el.style.textIndent,lh:parseFloat(el.style.lineHeight)||0,pa:el.style.marginBottom?parseFloat(el.style.marginBottom):null,r:o.r,sz:el.classList.contains('t')?10:12,s6:el.classList.contains('s6'),tail:el.classList.contains('k')||el.classList.contains('ass')})};
  [...raiz.childNodes].forEach(f=>bloco(f,'both'));return saida}
 const pdfImagem=()=>new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);
  res({b:Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)),w:c.width,h:c.height})};i.onerror=()=>res(null);i.src=BRASAO});
@@ -1525,7 +1541,7 @@ async function montarPdf(htmls,rodape,titulo,ids=[],opts={}){
   const nat=ws.reduce((a,w)=>a+w.esp+w.w,0);let esp=0,x=xi;
   if(al=='center')x=xi+(max-nat)/2;else if(al=='right')x=xi+max-nat;
   else if(al=='both'&&!l.f){const n=ws.filter(w=>w.esp).length;if(n)esp=(max-nat)/n}
-  for(const w of ws){x+=w.esp?(esp?w.esp+esp:w.esp):0;rop.push({k:'t',x:+x.toFixed(2),y:+base.toFixed(2),z:w.sz||TAM,b:w.b,i:w.i,t:w.o});if(w.u)rop.push({k:'l',x1:+x.toFixed(2),x2:+(x+w.w).toFixed(2),y:+(base-1.5).toFixed(2)});ops.push(`BT /F${(w.b?2:1)+(w.i?2:0)} ${w.sz||TAM} Tf ${x.toFixed(2)} ${base.toFixed(2)} Td (${pdfEsc(w.t)}) Tj ET`);if(w.u)ops.push(`q 0.6 w ${x.toFixed(2)} ${(base-1.5).toFixed(2)} m ${(x+w.w).toFixed(2)} ${(base-1.5).toFixed(2)} l S Q`);x+=w.w}};
+  let ue=null;for(const w of ws){x+=w.esp?(esp?w.esp+esp:w.esp):0;rop.push({k:'t',x:+x.toFixed(2),y:+base.toFixed(2),z:w.sz||TAM,b:w.b,i:w.i,t:w.o});const u1=w.u&&ue!==null?ue:x;if(w.u)rop.push({k:'l',x1:+u1.toFixed(2),x2:+(x+w.w).toFixed(2),y:+(base-1.5).toFixed(2)});ops.push(`BT /F${(w.b?2:1)+(w.i?2:0)} ${w.sz||TAM} Tf ${x.toFixed(2)} ${base.toFixed(2)} Td (${pdfEsc(w.t)}) Tj ET`);if(w.u)ops.push(`q 0.6 w ${u1.toFixed(2)} ${(base-1.5).toFixed(2)} m ${(x+w.w).toFixed(2)} ${(base-1.5).toFixed(2)} l S Q`);ue=w.u?x+w.w:null;x+=w.w}};
  const img=await pdfImagem();let usouImg=false;
  for(const html of htmls){const ini=paginas.length;nova();
   const bl=pdfBlocos(html);let ft=bl.length;while(ft>0&&(bl[ft-1].k=='esp'||bl[ft-1].tail))ft--;
@@ -1538,11 +1554,11 @@ async function montarPdf(htmls,rodape,titulo,ids=[],opts={}){
      r.forEach((c,k)=>{const x=ML+k*cw;rop.push({k:'r',x,y:y-alt,w:cw,h:alt});ops.push(`${x.toFixed(2)} ${(y-alt).toFixed(2)} ${cw.toFixed(2)} ${alt.toFixed(2)} re S`);
       cel[k].forEach((l,j)=>escreve(l,'left',x+4,cw-8,y-3-(j+1)*LH+3.5))});y-=alt}
     y-=8;continue}
-   const z=b.sz||TAM,lh=z*1.15,ind=b.ind?REC:0,ls=quebrar(b.r,LW,ind,z);
+   const aft=x=>x.pa!=null?x.pa:(x.s6?6:ESP),z=b.sz||TAM,lh=z*(b.lh||1.15),ind=b.ind?REC:0,ls=quebrar(b.r,LW,ind,z);
    let nk=0,unit=0;
-   if(bi==ft-1&&ft<bl.length&&b.k=='p'){nk=Math.min(2,ls.length);const tH=bl.slice(ft).reduce((a,x)=>a+(x.k=='esp'?LH:x.k=='p'?(()=>{const zz=x.sz||TAM;return quebrar(x.r,LW,x.ind?REC:0,zz).length*zz*1.15+(x.s6?6:ESP)})():0),0);unit=nk*lh+(b.s6?6:ESP)+tH}
+   if(bi==ft-1&&ft<bl.length&&b.k=='p'){nk=Math.min(2,ls.length);const tH=bl.slice(ft).reduce((a,x)=>a+(x.k=='esp'?LH:x.k=='p'?(()=>{const zz=x.sz||TAM;return quebrar(x.r,LW,x.ind?REC:0,zz).length*zz*(x.lh||1.15)+aft(x)})():0),0);unit=nk*lh+aft(b)+tH}
    ls.forEach((l,j)=>{if(nk&&j==ls.length-nk&&y-unit<MB)nova();garante(lh);const rc=j==0?ind:0;escreve(l,b.al,ML+rc,LW-rc,y-lh+3.5);y-=lh});
-   y-=b.s6?6:ESP}
+   y-=aft(b)}
   faixas.push([ini,paginas.length])}
  const N=paginas.length;
  paginas.forEach((o,i)=>{const d=faixas.findIndex(f=>i>=f[0]&&i<f[1]);
@@ -1632,7 +1648,7 @@ document.addEventListener('mousedown',e=>{const s=e.target.closest&&e.target.clo
 document.addEventListener('keydown',e=>{const s=e.target;if(bsElegivel(s)&&['Enter',' ','ArrowDown','ArrowUp'].includes(e.key)&&!e.target.closest('.bs-pop')){e.preventDefault();e.stopPropagation();bsAbre(s)}},true);
 addEventListener('resize',bsFecha);document.addEventListener('scroll',e=>{if(bsPop&&Date.now()-bsT>300&&!(e.target.closest&&e.target.closest('.bs-pop')))bsFecha()},true);
 
-db.sind.forEach(s=>{if(s.teste)return;s.pecas=(s.pecas||[]).filter(p=>PECAS.some(q=>q[0]==p.id));if(!s.pecas.some(p=>p.id=='portaria')&&s.data)s.pecas.push({uid:Date.now()+Math.random(),id:'portaria',data:s.data,v:{},num:''});const ab=s.pecas.find(p=>p.id=='abertura');if(ab&&!s.pecas.some(p=>p.id=='juntada'))s.pecas.push({uid:Date.now()+Math.random(),id:'juntada',data:ab.data,v:{},num:'',auto:1});sincAnexos(s);garantirAuto(s)});
+db.sind.forEach(s=>{if(s.teste)return;s.pecas=(s.pecas||[]).filter(p=>PECAS.some(q=>q[0]==p.id));if(!s.pecas.some(p=>p.id=='portaria')&&s.data)s.pecas.push({uid:Date.now()+Math.random(),id:'portaria',data:s.data,v:{},num:''});const ab=s.pecas.find(p=>p.id=='abertura');if(ab&&!s.pecas.some(p=>p.id=='juntada'))s.pecas.push({uid:Date.now()+Math.random(),id:'juntada',data:ab.data,v:{},num:'',auto:1});sincAnexos(s);garantirAuto(s);(s.pecas||[]).forEach(p=>{if(p.id=='capa'&&p.htmlEd)p.htmlEd=p.htmlEd.replace(/<p style="text-indent:50px">/g,'<p>')})});
 document.addEventListener('click',e=>{document.querySelectorAll('.bf-menu[open]').forEach(d=>{if(!d.contains(e.target)||e.target.closest('.bf-it'))d.removeAttribute('open')})});
 window.MESA_API={get db(){return db},get s(){return atual},save(){try{if(gravar)gravar()}catch(e){}},escuro:()=>temaEscuro()};
 restauraNav();ver();
