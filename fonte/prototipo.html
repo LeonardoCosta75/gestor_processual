@@ -1510,9 +1510,9 @@ function pdfBlocos(html){
   if(el.classList.contains('c')||el.nodeName=='H4')al='center';else if(el.classList.contains('d'))al='right';else if(el.classList.contains('l'))al='left';
   if(el.nodeName=='TABLE'){saida.push({k:'tbl',rows:[...el.rows].map(r=>[...r.cells].map(c=>runs(c,c.nodeName=='TH').r))});return}
   if(el.querySelector('p,h4,table,div')){[...el.childNodes].forEach(f=>bloco(f,al));return}
-  const o=runs(el,el.nodeName=='H4');
+  const o=runs(el,el.nodeName=='H4',undefined,false,el.nodeName=='H4');
   if(o.img)saida.push({k:'img',src:o.img});
-  if(o.r.length)saida.push({k:'p',al:al=='both'&&o.r.some(x=>x.br)?'left':al,ind:!!el.style.textIndent,lh:parseFloat(el.style.lineHeight)||0,pa:el.style.marginBottom?parseFloat(el.style.marginBottom):null,r:o.r,sz:el.classList.contains('t')?10:12,s6:el.classList.contains('s6'),tail:el.classList.contains('k')||el.classList.contains('ass')})};
+  if(o.r.length)saida.push({k:'p',al:al=='both'&&o.r.some(x=>x.br)?'left':al,ind:!!el.style.textIndent,lh:parseFloat(el.style.lineHeight)||0,pa:el.style.marginBottom?parseFloat(el.style.marginBottom):(el.nodeName=='H4'?1.5:null),r:o.r,sz:el.classList.contains('t')?10:12,s6:el.classList.contains('s6'),tail:el.classList.contains('k')||el.classList.contains('ass')})};
  [...raiz.childNodes].forEach(f=>bloco(f,'both'));return saida}
 const pdfImagem=()=>new Promise(res=>{const i=new Image();i.onload=()=>{const c=document.createElement('canvas');c.width=i.naturalWidth;c.height=i.naturalHeight;const x=c.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,c.width,c.height);x.drawImage(i,0,0);
  res({b:Uint8Array.from(atob(c.toDataURL('image/jpeg',.92).split(',')[1]),ch=>ch.charCodeAt(0)),w:c.width,h:c.height})};i.onerror=()=>res(null);i.src=BRASAO});
