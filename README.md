@@ -21,6 +21,8 @@ chmod +x instalar.sh iniciar.sh
 
 Windows: `instalar.bat` e `iniciar.bat`. Abra http://127.0.0.1:8000.
 
+**macOS, atalho com duplo clique:** abra a pasta do projeto no Finder e dê dois cliques em `Iniciar Gestor Processual.command`. Ele instala (só na primeira vez), inicia o sistema e abre o navegador. Para parar, feche a janela do Terminal ou use Ctrl+C. Se o macOS bloquear na primeira vez, clique com o botão direito no arquivo, escolha Abrir e confirme. Para deixar na Mesa, arraste o arquivo com Cmd+Option para criar um atalho (alias).
+
 Atualizando de uma versão anterior: `git pull` e rode `./instalar.sh` de novo (ele troca os arquivos e ajusta o banco, sem baixar o Laravel outra vez).
 
 ## Onde ficam os dados
