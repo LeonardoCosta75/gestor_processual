@@ -1409,6 +1409,20 @@ const despAlegAuto=(c,v)=>{const P=c.s.pecas||[],L=id=>P.filter(p=>p.id==id),sd=
  return par(p1)
  +par(`Em observância aos princípios do contraditório e da ampla defesa, ${pl?'notifiquem-se os sindicados':'notifique-se o sindicado'} ${nm}, para, no prazo de 5 (cinco) dias corridos, contados da ciência, apresentar${pl?'em':''} alegações finais por escrito, caso ${pl?'queiram':'queira'}, sendo-lhe${pl?'s':''} facultada a vista dos autos ${loc}, pessoalmente ou por intermédio de advogado constituído.`)
  +par('Decorrido o prazo, com ou sem alegações finais, certifique-se o ocorrido e, em seguida, elabore-se o relatório da sindicância.')};
+const fatosApurados=(c,P)=>{
+ const ins=['inq_sindicado','inq_testemunha','inq_ofendido'],L=P.filter(x=>ins.includes(x.id)).sort((x,y)=>ins.indexOf(x.id)-ins.indexOf(y.id)||(x.data>y.data)-(x.data<y.data));
+ if(!L.length)return '';
+ const fl=x=>{const t=flTxt([x]);return t?` (${t})`:''};
+ const frases=L.map(x=>{const v=x.v||{},sdoP=x.id=='inq_sindicado',pe=sdoP?(pes(v.sdo)||c.sdo):pes(v.pessoa);if(!pe)return '';
+  const papel=sdoP?'sindicado':['testemunha','ofendido','denunciante'].includes(v.tipoInq)?v.tipoInq:(x.id=='inq_ofendido'?'ofendido':'testemunha'),f=artP(pe)=='a',o=f?'a':'o',
+   rot={testemunha:'a testemunha',ofendido:f?'a ofendida':'o ofendido',denunciante:f?'a denunciante':'o denunciante',sindicado:f?'a sindicada':'o sindicado'}[papel],
+   qs=linhas(v.perguntas).map(l=>{const [q,...r]=l.split('|');return [q.trim(),r.join('|').trim()]}).filter(z=>z[0]&&z[1]),
+   fim=qs.find(z=>/algo mais a declarar/i.test(z[0])),corpo=qs.filter(z=>z!==fim);
+  const resp=corpo.map((z,i)=>`${i?'perguntad'+o+' ':'perguntad'+o+' '}${esc(z[0])}, respondeu que ${esc(z[1].replace(/[.;]+$/,''))}`);
+  const ult=fim?(/^n[ãa]o/i.test(fim[1])?'nada mais tendo a declarar':'acrescentou que '+esc(fim[1].replace(/[.;]+$/,''))):'';
+  const partes=[...resp,ult].filter(Boolean);
+  return `Em inquirição, ${rot} ${nomeH(pe)}${fl(x)}${v.data||x.data?', em '+simples(D(x.data)):''}, ${partes.length?partes.join('; '):'prestou suas declarações'}.`}).filter(Boolean);
+ return frases.map(t=>par(t)).join('')};
 const relatorioAuto=(c,v)=>{
  if(v.conc===undefined&&(v.intro!==undefined||v.concl!==undefined))return titulo(esc(v.tipo||'RELATÓRIO'),c)+['intro','dilig','expo','concl'].map((k,i)=>`<p><b>${['I - INTRODUÇÃO','II - DILIGÊNCIAS REALIZADAS','III - PARTE EXPOSITIVA','IV - PARTE CONCLUSIVA'][i]}</b></p>${psR(v[k])}`).join('')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c);
  const P=c.s.pecas||[],L=id=>P.filter(p=>p.id==id),LS=ids=>P.filter(p=>ids.includes(p.id)),sd=(c.sdos||[]).filter(Boolean),aut=c.aut||{},
@@ -1420,7 +1434,7 @@ const relatorioAuto=(c,v)=>{
  partes=[dx.length?'documentos expedidos e recebidos'+fl(dx):'',inq.length?'inquirições procedidas'+fl(inq):''].filter(Boolean),
  dilig=`Com o escopo de reunir novos elementos probatórios que pudessem esclarecer o fato objeto da presente sindicância, este encarregado houve por bem diligenciar${L('despacho').length?' conforme despacho'+despFl:''}${partes.length?', tendo sido procedidas as seguintes diligências: '+partes.join(' e '):''}.`,
  garantia=sd.length?par(`Foi assegurado ${sd.length>1?'aos sindicados':'ao sindicado'} o direito ao contraditório e à ampla defesa, conforme preconizado nas Instruções Gerais para a Elaboração de Sindicância no Âmbito do Exército Brasileiro — EB-10-IG-09.001.`):'',
- expo=par('Da análise de todas as peças que compõem a presente sindicância, restou apurado que:')+((v.expo||'').replace(/<[^>]*>/g,'').trim()?psR(v.expo):par('<i>[Descreva aqui os fatos apurados: data, hora e local, quem estava envolvido, como ocorreu, o socorro prestado e o que as inquirições esclareceram.]</i>'));
+ expo=par('Da análise de todas as peças que compõem a presente sindicância, restou apurado que:')+((v.expo||'').replace(/<[^>]*>/g,'').trim()?psR(v.expo):(fatosApurados(c,P)||par('<i>[Descreva aqui os fatos apurados: data, hora e local, quem estava envolvido, como ocorreu, o socorro prestado e o que as inquirições esclareceram.]</i>')));
  const dp=L('despacho')[0],fato=v.fato||(dp&&dp.v&&dp.v.fato)||'',fund=(v.fund||'').trim(),indic=(v.indic||'').trim(),sdo=c.sdo,un=sd.length?unidDe(sdo):'';
  let concl;
  if(v.conc=='acid'||v.conc=='nacid'){
@@ -1485,7 +1499,7 @@ const PECAS=[
  (c,v)=>{const n=Math.max(1,parseInt(v.dias)||20),pf=c.s.receb?corridos(D(c.s.receb),30):null,mot=(v.motivo||'').trim();
   return diex(c,esc(c.aut.cargo),'prorrogação de prazo para conclusão de sindicância',par(`Solicito verificar a possibilidade de prorrogar, por mais ${nExt(n)} dias corridos, o prazo para a conclusão da sindicância NUP ${esc(c.s.nup)}, instaurada pela ${portariaRef(c)}${pf?`, cujo término está previsto para ${ext(iso(pf))}`:''}.`)+par('A prorrogação é necessária pelos motivos a seguir expostos:')+(mot?psR(v.motivo):'<p><i>[Descreva o motivo da prorrogação]</i></p>'))},
  (c,v)=>{v=v||c.v||{};const n=parseInt(v.dias);return !n||n<1||n>20?'A prorrogação é de 1 a 20 dias corridos (30 dias + 20 de prorrogação, no máximo).':''}],
-['relatorio','6. Relatório e remessa','Relatório',['cert_alegacoes'],[['origem','Documento que narra o fato (com artigo: no / na). Se vazio, usa o 1º anexo da portaria','text','',1],['expo','Fatos apurados (redigidos pelo sindicante)','rich','',1],['conc','Conclusão','sel','livre',1,[['livre','Outra conclusão (redijo abaixo)'],['acid','Configura acidente em serviço'],['nacid','Não configura acidente em serviço']]],['fato','Data do fato (opcional; usa a do despacho)','date','',1],['indic','Indícios de crime ou transgressão (deixe vazio se não houver)','text','',1],['fund','Fundamento legal da conclusão (opcional)','text','',1],['concTxt','Conclusão redigida pelo sindicante (se escolheu "Outra conclusão")','rich','',1]],
+['relatorio','6. Relatório e remessa','Relatório',['cert_alegacoes'],[['origem','Documento que narra o fato (com artigo: no / na). Se vazio, usa o 1º anexo da portaria','text','',1],['expo','Fatos apurados (opcional: se vazio, o sistema narra a partir das respostas das inquirições; escreva aqui para substituir)','rich','',1],['conc','Conclusão','sel','livre',1,[['livre','Outra conclusão (redijo abaixo)'],['acid','Configura acidente em serviço'],['nacid','Não configura acidente em serviço']]],['fato','Data do fato (opcional; usa a do despacho)','date','',1],['indic','Indícios de crime ou transgressão (deixe vazio se não houver)','text','',1],['fund','Fundamento legal da conclusão (opcional)','text','',1],['concTxt','Conclusão redigida pelo sindicante (se escolheu "Outra conclusão")','rich','',1]],
  (c,v)=>relatorioAuto(c,v)],
 ['enc_trabalhos','6. Relatório e remessa','Termo de encerramento dos trabalhos',['relatorio'],[],c=>termoSimples(c,'TERMO DE ENCERRAMENTO DOS TRABALHOS',`encerro os trabalhos atinentes à presente sindicância, instaurada pela ${portariaRef(c)}`)],
 ['remessa','6. Relatório e remessa','DIEx: remessa dos autos',['enc_trabalhos'],[],c=>diex(c,esc(c.aut.cargo),'remessa de autos de sindicância',par(`Remeto a Vossa Senhoria os autos da sindicância NUP ${esc(c.s.nup)}, instaurada pela ${portariaRef(c)}, para apreciação e solução.`))],
