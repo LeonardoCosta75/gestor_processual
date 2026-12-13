@@ -1214,7 +1214,7 @@ const PECAS=[
 ['juntada','1. Abertura da Sindicância','Juntada',['abertura'],[],c=>{const it=[`${portariaRef(c)}, do ${srH(c.aut)}, ${esc(c.aut.cargo)}`,...(c.s.anexos||[]).map(x=>esc(x.nome.replace(/[\s.;,]+$/,'')))];return titulo('JUNTADA',c)+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, faço a juntada aos autos da presente sindicância dos documentos a seguir especificados, do que, para constar, lavrei o presente termo.`)+it.map((t,i)=>`<p>${i+1}. ${t}${i==it.length-1?'.':i==it.length-2?'; e':';'}</p>`).join('')+doSind(c)}],
 ['portaria','1. Abertura da Sindicância','Portaria',[],[],c=>`<p><b>Portaria nº ${esc(portariaNum(c.s,c.om))}<br>NUP: ${esc(c.s.nup)}</b></p><br><p class="d">${esc(localOm(c.om))}, ${ext(c.s.data)}.</p><br><p class="s6"><b>Do</b> ${esc(c.aut.cargo)}</p><p class="s6"><b>Ao</b> ${srH(c.sdt)}</p><p><b>Assunto:</b> ${esc(minI(c.s.assunto||'Instauração de sindicância'))}</p>${anexosPort(c.s)}<br>`+(c.s.texto||par(`Instauro a presente sindicância com o objetivo de ${esc(c.s.objeto.replace(/[. ]+$/,''))}, delegando-vos, para este fim, as atribuições que me competem, devendo os trabalhos ser concluídos no prazo de 30 (trinta) dias corridos, contados da data do recebimento desta Portaria.`))+daAut(c)],
 ['anexo','1. Abertura da Sindicância','Anexo da portaria',[],[],c=>{const a=(c.s.anexos||[])[c.v.k]||{nome:''};return `<br><br><br><h4>ANEXO ${c.v.k+1} DA PORTARIA</h4><br><p class="c"><b>${esc(a.nome.replace(/[\s.;,]+$/,''))}</b></p><br><p class="c"><small>(Documento a ser juntado nesta posição)</small></p>`}],
-['despacho','2. Despacho e notificações','Despacho',['abertura'],[['texto','Texto do despacho','rich']],(c,v)=>titulo('<u>DESPACHO</u>',c)+(v.texto?(/^\s*</.test(v.texto)?v.texto:par(esc(v.texto))):ps(v.itens))+par('Registre-se para constar.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c)],
+['despacho','2. Despacho e notificações','Despacho',['abertura'],[['fato','Data do fato','date','',1],['quando','Data das audiências','date'],['hora','Hora da primeira audiência','time','10:00'],['inter','Intervalo entre as audiências (minutos)','number','60'],['local','Local das audiências (com artigo: na / no)','text','na sede desta Organização Militar'],['chefe','Chefe que apresentará os militares (opcional)','pessoa','',1],['docs','Documentos que o sindicado deve apresentar (opcional)','area','cópias do prontuário médico mantido pela Seção de Saúde da OM, do prontuário médico do hospital militar de referência',1]],(c,v)=>titulo('<u>DESPACHO</u>',c)+(v.texto?(/^\s*</.test(v.texto)?v.texto:par(esc(v.texto))):v.itens?ps(v.itens):despachoAuto(c,v))+par('Registre-se para constar.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c)],
 ['not_sindicado','2. Despacho e notificações','DIEx: notificação do sindicado',['despacho'],[...CAMPOS_AUD,['outras','Outras audiências (uma por linha)','area','',1]],
  (c,v)=>diex(c,srH(c.sdo),'notificação prévia',par(`1. Venho, por meio deste, notificar Vossa Senhoria sobre os fatos a que se refere a sindicância instaurada pela ${portariaRef(c)}, para ${esc(c.s.objeto)}, razão pela qual lhe é facultada, a partir da data de ciência deste documento, vista dos respectivos autos${noLocal(v)}, bem como assegurado o direito de, pessoalmente ou por intermédio de advogado constituído, no prazo de três dias úteis contados de sua inquirição, oferecer defesa prévia, arrolar testemunhas, juntar documentos e requerer o que julgar de direito; podendo, ainda, assistir a depoimentos, oferecer alegações finais e praticar todos os demais atos necessários ao exercício do contraditório e da ampla defesa.`)+par(`2. A audiência para sua inquirição está marcada para o dia ${ext(v.quando)}, às ${v.hora} horas${noLocal(v)}.`)+ps(v.outras),aoA(c.sdo)),
  (c,v)=>D(v.quando)<uteis(c.d,3)?`A notificação do sindicado exige 3 dias úteis de antecedência. Audiência a partir de ${br(uteis(c.d,3))}.`:''],
@@ -1243,6 +1243,28 @@ const PECAS=[
 ['diex_avulso','8. Documentos avulsos','DIEx',['abertura'],[['para','Destinatário (cargo, nome e OM)','text',''],['assunto','Assunto','text',''],['corpo','Texto do DIEx','rich','']],(c,v)=>diex(c,esc(v.para),esc(v.assunto),psR(v.corpo))],
 ];
 const def=id=>PECAS.find(p=>p[0]==id);
+
+function unidDe(p){const o=p.tipo=='civil'?null:db.om.find(x=>String(x.id)==String(p.omv)),on=o&&(o.nome||o.sigla),sc=(p.secao||'').trim();const ao=on&&(/(a|ção|ade|ia)$/i.test(on.split(' ')[0])?'da':'do');return sc&&on?`da ${esc(sc)} ${ao} ${esc(on)}`:sc?`da ${esc(sc)}`:on?`${ao} ${esc(on)}`:''}
+const artP=p=>['Sra','Srta','Dra','Profª'].includes(p.posto)?'a':'o';
+function despachoAuto(c,v){
+ const tst=(c.s.tst||[]).map(pes).filter(Boolean),sds=(c.sdos||[]).filter(Boolean),
+  ord=[...tst.map(p=>({p,papel:'testemunha'})),...sds.map(p=>({p,papel:'sindicado'}))];
+ if(!ord.length||!v.quando)return par('(Informe as pessoas e a data das audiências.)');
+ const dia=simples(D(v.quando)),emFato=v.fato?` em ${simples(D(v.fato))}`:'',loc=esc(v.local||'na sede desta Organização Militar'),
+  aoL=loc.replace(/^na /i,'à ').replace(/^no /i,'ao '),
+  ini=(v.hora||'10:00').split(':').map(Number),passo=Math.max(1,parseInt(v.inter)||60),
+  hh=m=>{const h=Math.floor(m/60)%24,mi=m%60;return h+'h'+(mi?String(mi).padStart(2,'0'):'')};
+ ord.forEach((o,i)=>{o.h=hh(ini[0]*60+(ini[1]||0)+i*passo)});
+ const q=o=>`${artP(o.p)} ${nomeH(o.p)}`,qu=o=>{const u=unidDe(o.p);return q(o)+(u?', '+u:'')};
+ let h='';
+ ord.forEach(o=>{const t=o.papel=='testemunha';h+=par(`Notificar previamente ${qu(o)}, na condição de ${o.papel}, para ${t?'que compareça':'comparecer'} ${aoL}, às ${o.h} do dia ${dia}, a fim de prestar ${t?'depoimento sobre as circunstâncias do':'esclarecimentos acerca do'} fato ocorrido${emFato}.`)});
+ if(v.docs&&sds.length)h+=par(`Solicitar, ainda, que ${sds.length>1?'apresentem':'apresente'}, por ocasião da inquirição, ${esc(v.docs)}, bem como dos demais documentos que guardem relação com os fatos em apuração.`);
+ const ch=v.chefe&&pes(v.chefe);
+ if(ch){h+=par(`Solicitar ${artP(ch)=='a'?'à':'ao'} ${nomeH(ch)}${ch.cargo?', '+esc(ch.cargo):''}, que providencie o comparecimento dos militares abaixo relacionados, para participação em audiências de inquirição, a serem realizadas ${loc}, no dia ${dia}, nos horários e nas condições a seguir especificados:`);
+  ord.forEach((o,i)=>{h+=par(`${String.fromCharCode(97+i)}. às ${o.h}, ${q(o)}, na condição de ${o.papel}${i==ord.length-1?'.':i==ord.length-2?'; e':';'}`)});
+  h+=par(`As audiências terão por finalidade colher esclarecimentos acerca das circunstâncias do fato ocorrido${emFato}.`)}
+ ord.forEach(o=>{h+=par(`Designo o dia ${dia}, às ${o.h}, para a realização da audiência de inquirição ${artP(o.p)=='a'?'da':'do'} ${nomeH(o.p)}, na condição de ${o.papel}, a ocorrer ${loc}, com a finalidade de prestar esclarecimentos acerca das circunstâncias dos fatos ocorridos${emFato}.`)});
+ return h}
 const contexto=(s,p)=>({s,v:p,om:db.om.find(o=>o.id==s.om),aut:pes(s.aut),sdt:pes(s.sdt),sdo:pes((p.v&&p.v.sdo)||sdosDe(s)[0]),sdos:sdosDe(s).map(pes),d:D(p.data),num:p.num});
 const topo=s=>`<p class="c"><img src="${BRASAO}" alt="Brasão"></p><p class="c t"><b>${[...FIXAS,...s.cab].map(esc).join('<br>')}</b></p><br>`;
 const numeraItens=h=>{const A='<p style="text-indent:50px">',q=h.split(A).length-1;if(q<2||/<p style="text-indent:50px">\d+\. /.test(h))return h;let n=0;return h.split(A).map((t,i)=>i?A+(++n)+'. '+t:t).join('')};
