@@ -213,7 +213,7 @@ body.recolhido #rec{left:80px}}
 .mais{flex:none;width:24px;height:24px;border-radius:50%;padding:0;background:transparent;color:var(--acao);border:1px solid var(--linha);font-size:16px;line-height:1;font-weight:600}.mais:hover{background:var(--sup2)}
 .fase small{font-weight:500;color:var(--suave);margin-left:6px}
 .passo.sub{margin-left:22px;width:calc(100% - 22px);font-size:.92em}
-.caixa.larga.port .pform{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}#modal-peca .fundo.fp{align-items:stretch;padding:13vh 10.6vw 13vh var(--sbw,0px)}@media(max-width:700px){#modal-peca .fundo.fp{padding:16px}}#modal-peca .fp .caixa.larga.port .topo{margin-bottom:6px}.fp .grupo{padding:0;border:0;box-shadow:none;background:transparent}.fp .grupo:not(.on):not(:only-child){display:none}.fp .grupo>h2{display:none}.fp textarea{width:100%}.dica-tema{margin:14px 0 4px;border:1px solid var(--linha);border-radius:10px;padding:8px 14px;background:var(--sup2)}.dica-tema summary{cursor:pointer;font-weight:650}.dica-tema h4{margin:12px 0 4px;font-size:13px;color:var(--suave)}.dica-tema ul{margin:0 0 6px;padding-left:20px}.dica-tema li{margin:2px 0}
+#conf-ex{z-index:80}.pq-i{display:flex;gap:10px;align-items:flex-start;margin:0 0 10px}.pq-n{flex:none;width:26px;height:26px;border-radius:50%;background:var(--sup2);border:1px solid var(--linha);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;margin-top:6px}.pq-c{flex:1;min-width:0;display:grid;gap:6px}.pq-c input,.pq-c textarea{width:100%}.pq-b{display:flex;gap:4px;flex:none;margin-top:4px}.pq-b .mini{padding:4px 8px;min-height:0}.caixa.larga.port .pform{display:flex;flex-direction:column;flex:1 1 auto;min-height:0}#modal-peca .fundo.fp{align-items:stretch;padding:13vh 10.6vw 13vh var(--sbw,0px)}@media(max-width:700px){#modal-peca .fundo.fp{padding:16px}}#modal-peca .fp .caixa.larga.port .topo{margin-bottom:6px}.fp .grupo{padding:0;border:0;box-shadow:none;background:transparent}.fp .grupo:not(.on):not(:only-child){display:none}.fp .grupo>h2{display:none}.fp textarea{width:100%}.dica-tema{margin:14px 0 4px;border:1px solid var(--linha);border-radius:10px;padding:8px 14px;background:var(--sup2)}.dica-tema summary{cursor:pointer;font-weight:650}.dica-tema h4{margin:12px 0 4px;font-size:13px;color:var(--suave)}.dica-tema ul{margin:0 0 6px;padding-left:20px}.dica-tema li{margin:2px 0}
 .caixa.larga{max-width:780px}#modal-peca .fundo{z-index:40}#modal-peca .rodape{display:flex;gap:10px;justify-content:flex-end;margin-top:14px}.gerar-outra{padding:10px 18px}
 .folha-p.pg-svg{padding:0;height:1123px}.folha-p.pg-svg svg{display:block}
 .abas{display:flex;gap:4px;margin:6px 0 12px;border-bottom:2px solid var(--linha)}.abas button{background:transparent;color:var(--suave);border:0;border-bottom:3px solid transparent;border-radius:0;margin:0 0 -2px;padding:9px 16px;font:600 14px var(--corpo);cursor:pointer}.abas button:hover{color:var(--tinta)}.abas button.on{color:var(--acao);border-bottom-color:var(--acao)}.abas button:focus-visible{outline:3px solid var(--ouro);outline-offset:-3px}
@@ -616,6 +616,15 @@ quem prestou os primeiros socorros e para onde foi conduzido |
 se recebeu atendimento médico, qual o diagnóstico e se foi dispensado ou afastado do serviço |
 se já tinha lesão ou enfermidade anterior na mesma região do corpo |
 se o fato foi comunicado ao comandante ou à chefia imediata, e quando |`,
+ denunciante:`qual a sua relação com o fato e como tomou conhecimento dele |
+se presenciou o acidente ou se soube por terceiros, e por quem |
+em que data, hora e local o fato ocorreu, no que sabe |
+quem estava envolvido e quem poderia ter presenciado |
+quando e a quem comunicou o fato |
+se o militar envolvido estava em serviço, de escala, em instrução ou cumprindo ordem |
+se sabe de lesões, de atendimento médico ou de afastamento |
+se possui documentos, fotografias ou outros elementos sobre o fato |
+se conhece outras pessoas que possam esclarecer o fato |`,
  sindicado:`se está ciente da portaria que instaurou a sindicância e do fato apurado |
 se estava em serviço, de escala, em instrução ou cumprindo ordem no momento do fato, e quem a determinou |
 qual atividade executava e em que horário |
@@ -650,9 +659,11 @@ Lei nº 13.954/2019: reflexos para militares temporários julgados incapazes por
 Confira a vigência e as normas internas atualizadas de saúde, perícias e pessoal antes de usar.`};
 db.temas=Array.isArray(db.temas)?db.temas:[];
 if(!db.temaSemeado){if(!db.temas.some(t=>t.id==1))db.temas.unshift(JSON.parse(JSON.stringify(TEMA_ACID)));db.temaSemeado=true}
+db.temas.forEach(t=>{if(t.sistema&&t.perg&&!t.perg.denunciante)t.perg.denunciante=TEMA_ACID.perg.denunciante});
 const temaDe=s=>s&&s.tema?db.temas.find(t=>String(t.id)==String(s.tema)):null;
 const nomeCurto=p=>p?((p.posto||'')+' '+((p.guerra||p.nome||'')+'').toUpperCase()).trim():'';
-const pergTema=(s,papel)=>{const t=temaDe(s);if(!t||!t.perg||!t.perg[papel])return '';const sd=pes((s.sdos||[])[0]||s.sdo);return linhas(t.perg[papel]).map(l=>l.replace(/\{sindicado\}/g,sd?nomeCurto(sd):'o militar')).join('\n')};
+const pergTemaT=(t,s,papel)=>{if(!t||!t.perg)return '';const tx=t.perg[papel]||(papel=='denunciante'?t.perg.ofendido:'');if(!tx)return '';const sd=pes((s.sdos||[])[0]||s.sdo);return linhas(tx).map(l=>l.replace(/\{sindicado\}/g,sd?nomeCurto(sd):'o militar')).join('\n')};
+const pergTema=(s,papel)=>pergTemaT(temaDe(s),s,papel);
 
 if(!db.semeado){TESTEMUNHAS.forEach(t=>{if(!db.pes.some(p=>p.id==t.id))db.pes.push(t)});db.semeado=true}
 {const SP={1:['aut'],2:['sdt'],3:['sdo']};db.pes.forEach(p=>{if(p.papeis)return;const r=new Set(SP[p.id]||[]);
@@ -744,7 +755,15 @@ function formPes(p={tipo:'militar'}){const civil=p.tipo=='civil',hab=p.id?(p.hab
  <div class="fb"><div class="campo" data-k="cargo"><label for="f_cargo">Cargo/Função <span class="req" id="rq-cargo" aria-hidden="true" ${autN?'':'hidden'}>*</span></label><input id="f_cargo" name="cargo" value="${esc(p.cargo)}">${msg('cargo')}</div>
   <div id="bl-omv" class="campo" data-k="omv" ${civil?'hidden':''}><label for="f_omv">OM de vinculação ${req()}</label><select id="f_omv" name="omv"><option value="">Selecione</option>${db.om.map(o=>`<option value="${o.id}" ${String(omv)==String(o.id)?'selected':''}>${esc(o.sigla+(o.nome?' · '+o.nome:''))}</option>`).join('')}</select>${msg('omv')}</div></div>
  <div class="fb"><fieldset class="campo hab" data-k="habil"><legend>Designado como</legend><label class="ck-h"><input type="checkbox" name="hab_aut" value="1" ${hab.includes('aut')?'checked':''} onchange="document.getElementById('rq-cargo').hidden=!this.checked"><span>Autoridade instauradora</span></label><label class="ck-h"><input type="checkbox" name="hab_sdt" value="1" ${hab.includes('sdt')?'checked':''}><span>Sindicante</span></label><small class="dica">Só quem estiver marcado aparece na escolha dessas funções ao criar a portaria. Pode ser alterado depois.</small></fieldset>
-  <div class="campo" data-k="secao"><label for="f_secao">Seção</label><input id="f_secao" name="secao" value="${esc(p.secao)}" placeholder="Ex.: Seção de Justiça"><small class="dica">Opcional. Usada na geração dos documentos.</small></div></div>`}
+  <div class="campo" data-k="secao"><label for="f_secao">Seção</label><input id="f_secao" name="secao" value="${esc(p.secao)}" placeholder="Ex.: Seção de Justiça"><small class="dica">Opcional. Usada na geração dos documentos.</small></div></div>
+ <div class="fb"><div class="campo"><label>Qualificação para os termos de inquirição (opcional)</label><small class="dica">Usada para montar a qualificação do inquirido. Escreva residência e identidade como devem aparecer no termo.</small></div>
+  <div class="campo" ${civil?'hidden':''}><label for="f_grauext">Posto/graduação por extenso</label><input id="f_grauext" name="grauext" value="${esc(p.grauext)}" placeholder="Ex.: cabo reengajado"><small class="dica">Se vazio, usa o nome do posto (ex.: cabo).</small></div>
+  <div class="campo"><label for="f_nasc">Data de nascimento</label><input id="f_nasc" type="date" name="nasc" value="${esc(p.nasc)}"></div>
+  <div class="campo"><label for="f_ecivil">Estado civil</label><select id="f_ecivil" name="ecivil"><option value="">Selecione</option>${['solteiro','casado','divorciado','viúvo','em união estável'].map(x=>`<option ${p.ecivil==x?'selected':''}>${x}</option>`).join('')}</select></div>
+  <div class="campo"><label for="f_pai">Pai</label><input id="f_pai" name="pai" value="${esc(p.pai)}"></div>
+  <div class="campo"><label for="f_mae">Mãe</label><input id="f_mae" name="mae" value="${esc(p.mae)}"></div>
+  <div class="campo"><label for="f_resid">Residência</label><input id="f_resid" name="resid" value="${esc(p.resid)}" placeholder="Ex.: no Condomínio Exemplo, casa 1, Brasília-DF"></div>
+  <div class="campo"><label for="f_ident">Identidade</label><input id="f_ident" name="ident" value="${esc(p.ident)}" placeholder="Ex.: 0000000000 MD/EB"></div></div>`}
 function limpaErroP(k){document.querySelectorAll('#modal [data-e="'+k+'"]').forEach(m=>{m.textContent='';m.closest('.campo,.fb')?.classList.remove('inv')})}
 
 function desenharModal(){
@@ -1259,7 +1278,7 @@ function limparNova(){const vazio=JSON.stringify({...rasc,om:''})==JSON.stringif
  if(!vazio&&!limpaPend){limpaPend=setTimeout(()=>{limpaPend=null;const x=document.getElementById('b_limpar');if(x){x.textContent='Limpar';x.classList.remove('perigo')}},4000);if(b){b.textContent='Clique de novo para apagar tudo';b.classList.add('perigo')}return}
  clearTimeout(limpaPend);limpaPend=null;rasc=RASC0();tocados.clear();tentou=false;abrirModalPort()}
 
-const TPAP=[['testemunha','Testemunha'],['ofendido','Ofendido ou denunciante'],['sindicado','Sindicado']];
+const TPAP=[['testemunha','Testemunha'],['ofendido','Ofendido'],['denunciante','Denunciante'],['sindicado','Sindicado']];
 const usoTema=t=>db.sind.filter(x=>String(x.tema)==String(t.id)).length;
 function telaTemas(){const l=db.temas;
  return `<div class="topo"><div><h1>Temas</h1><p>Roteiros de apuração: objeto, perguntas, documentos e quesitos que preenchem as peças da sindicância.</p></div><div class="acoes-t">${BV2()}<button type="button" class="arq" data-tip="Novo tema" aria-label="Novo tema" onclick="abrirTema()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>${aviso?`<p class="bom">${esc(aviso)}</p>`:''}
@@ -1280,15 +1299,14 @@ function abrirTema(id){let m=document.getElementById('modal-peca');if(!m){m=docu
  ajustaPort();abaTema(0);if(!t)m.querySelector('[name=nome]').focus()}
 function salvarTema(f){const g=n=>f.elements[n].value.trim(),nome=g('nome');if(!nome)return erro(f,'Informe o nome do tema.');
  if(db.temas.some(x=>x!==temaEd&&x.nome.trim().toLowerCase()==nome.toLowerCase()))return erro(f,'Já existe um tema com esse nome.');
- const o={nome,desc:g('desc'),objeto:g('objeto'),perg:{testemunha:g('perg_testemunha'),ofendido:g('perg_ofendido'),sindicado:g('perg_sindicado')},docs:g('docs'),dilig:g('dilig'),quesitos:g('quesitos'),base:g('base')};
+ const o={nome,desc:g('desc'),objeto:g('objeto'),perg:{testemunha:g('perg_testemunha'),ofendido:g('perg_ofendido'),denunciante:g('perg_denunciante'),sindicado:g('perg_sindicado')},docs:g('docs'),dilig:g('dilig'),quesitos:g('quesitos'),base:g('base')};
  if(temaEd)Object.assign(temaEd,o);else db.temas.push({id:novoId(db.temas),...o});
  gravar();fechaModalPeca();aviso='Tema salvo.';ver()}
 function excluirTema(id){const t=db.temas.find(x=>x.id==id);if(!t)return;
  if(usoTema(t)){aviso=`O tema “${t.nome}” está em uso em ${usoTema(t)} sindicância(s) e não pode ser excluído.`;ver();return}
  confirmaDlg('Excluir este tema?',esc(t.nome)+' será removido. Essa ação não pode ser desfeita.','Excluir tema',()=>{db.temas.splice(db.temas.indexOf(t),1);gravar();aviso='Tema excluído.';ver()})}
 function dicaTema(id){const tm=temaDe(atual);if(!tm)return '';const li=x=>linhas(x).map(l=>`<li>${esc(l)}</li>`).join('');
- const PPQ={inq_testemunha:1,inq_ofendido:1,inq_sindicado:1};
- if(PPQ[id])return `<p class="aviso">Perguntas preenchidas pelo tema “${esc(tm.nome)}”. Edite, apague ou acrescente à vontade.</p>`;
+ 
  const bl=[];if(['despacho','relatorio','desp_complementar'].includes(id)&&tm.dilig)bl.push(['Diligências sugeridas',li(tm.dilig)]);
  if(['relatorio','solucao'].includes(id)&&tm.quesitos)bl.push(['Quesitos para a conclusão',li(tm.quesitos)]);
  if(['relatorio','solucao'].includes(id)&&tm.base)bl.push(['Base legal e normas',li(tm.base)]);
@@ -1321,13 +1339,41 @@ const noLocal=v=>v.local?`, ${esc(v.local)}`:'';
 const inquirir=(c,v,papel,quem,aviso)=>`<h4>TERMO DE INQUIRIÇÃO DE ${papel}</h4><br>`+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, no local ${esc(v.local)}, compareceu ${quem}, ${esc(v.qualif)}, ${aviso} ${qa(v.perguntas)} E como nada mais disse, nem lhe foi perguntado, dou por encerrado o presente termo, iniciado às ${v.inicio} e terminado às ${v.fim}, que, depois de lido e achado conforme, vai assinado.`)+doSind(c);
 const CAMPOS_INQ=[['local','Local','text','a Assessoria de Pessoal'],['qualif','Qualificação (filiação, residência, identidade)','area','militar, identidade nº 0000000000'],['inicio','Início','time','10:00'],['fim','Término','time','10:40'],['perguntas','Perguntas e respostas (uma por linha: pergunta | resposta)','area',PERG]];
 
+const postoExt=p=>(p.grauext||'').trim()||(Object.values(POSTOS).reduce((a,g)=>({...a,...g}),{})[p.posto]||p.posto||'').toLowerCase();
+const qualPessoa=p=>{const civil=p.tipo=='civil',fem=artP(p)=='a',L=[civil?'civil':'militar'];
+ if(!civil)L.push(postoExt(p));
+ const un=civil?'':unidDe(p);if(un)L.push('servindo '+un.replace(/^da /,'na ').replace(/^do /,'no '));
+ if(p.nasc)L.push((fem?'nascida':'nascido')+' em '+ext(p.nasc));
+ if(p.ecivil)L.push(fem?p.ecivil.replace(/o$/,'a'):p.ecivil);
+ if(p.pai||p.mae)L.push((fem?'filha':'filho')+' de '+[p.pai,p.mae].filter(Boolean).join(' e '));
+ if((p.resid||'').trim())L.push('residente '+p.resid.trim());
+ if((p.ident||'').trim())L.push('identidade nº '+p.ident.trim());
+ return L.map(x=>esc(x)).join(', ')};
+
+let pq=[];const PAPEL_DEF={inq_testemunha:'testemunha',inq_ofendido:'ofendido',inq_sindicado:'sindicado'};
+const pqParse=t=>linhas(t).map(l=>{const [q,...r]=l.split('|');return {q:q.trim(),r:r.join('|').trim()}});
+function pqSync(){const t=document.querySelector('#modal-peca [name=perguntas]');if(t)t.value=pq.filter(x=>x.q.trim()).map(x=>x.q.replace(/\|/g,'/').trim()+' | '+(x.r||'').replace(/[\n|]+/g,' ').trim()).join('\n')}
+function pqRender(){const l=document.getElementById('pq_l');if(!l)return;
+ l.innerHTML=pq.length?pq.map((x,i)=>`<div class="pq-i"><span class="pq-n">${i+1}</span><div class="pq-c"><input value="${esc(x.q)}" aria-label="Pergunta ${i+1}" placeholder="Pergunta (começa com se, qual, como, onde…)" oninput="pq[${i}].q=this.value;pqSync()"><textarea rows="2" aria-label="Resposta ${i+1}" placeholder="Resposta (preencha na inquirição)" oninput="pq[${i}].r=this.value;pqSync()">${esc(x.r)}</textarea></div><div class="pq-b"><button type="button" class="sec mini" aria-label="Subir" title="Subir" onclick="pqMove(${i},-1)" ${i?'':'disabled'}>▲</button><button type="button" class="sec mini" aria-label="Descer" title="Descer" onclick="pqMove(${i},1)" ${i<pq.length-1?'':'disabled'}>▼</button><button type="button" class="sec mini" aria-label="Remover" title="Remover" onclick="pqDel(${i})">✕</button></div></div>`).join(''):'<p class="aviso">Nenhuma pergunta. Escolha um tema ou adicione abaixo.</p>'}
+function pqMove(i,d){const j=i+d;if(j<0||j>=pq.length)return;[pq[i],pq[j]]=[pq[j],pq[i]];pqRender();pqSync()}
+function pqDel(i){pq.splice(i,1);pqRender();pqSync()}
+function pqAdd(){pq.push({q:'',r:''});pqRender();pqSync();const l=document.querySelectorAll('#pq_l .pq-i input');if(l.length)l[l.length-1].focus()}
+function pqCarrega(f){const tm=db.temas.find(x=>String(x.id)==String(f.elements['temaT'].value)),tp=(f.elements['tipoInq']&&f.elements['tipoInq'].value)||PAPEL_DEF[sel_];pq=pqParse(tm?pergTemaT(tm,atual,tp):'');pqRender();pqSync()}
+let pqPrev={};
+function pqRecarrega(){const f=document.querySelector('#modal-peca form');if(!f)return;const t=f.elements['temaT'],k=f.elements['tipoInq'];
+ const volta=()=>{t.value=pqPrev.t;if(k)k.value=pqPrev.k};
+ const fixa=()=>{pqPrev={t:t.value,k:k?k.value:''}};
+ if(pq.some(x=>(x.r||'').trim()))confirmaDlg('Recarregar as perguntas?','As respostas já digitadas neste termo serão perdidas.','Recarregar',()=>{pqCarrega(f);fixa()},volta);else{pqCarrega(f);fixa()}}
+function pqIniciaModal(ed){const f=document.querySelector('#modal-peca form');if(!f||!f.elements['perguntas'])return;const t=f.elements['temaT'],k=f.elements['tipoInq'];
+ if(ed){pq=pqParse(ed.v.perguntas);pqRender()}else{if(t)t.value=atual.tema||'';if(k)k.value=PAPEL_DEF[sel_]||'testemunha';pqCarrega(f)}
+ pqPrev={t:t?t.value:'',k:k?k.value:''}}
 const aoSr=p=>artP(p)=='a'?'a senhora':'o senhor';
-const termoInq=(c,v,papel,p0)=>{const p=p0||{posto:'',nome:'(NOME)',guerra:'',tipo:'militar',cargo:''},a=artP(p),fem=a=='a',
+const termoInq=(c,v,papel0,p0)=>{const papel=papel0=='sindicado'?'sindicado':['testemunha','ofendido','denunciante'].includes(v.tipoInq)?v.tipoInq:papel0,p=p0||{posto:'',nome:'(NOME)',guerra:'',tipo:'militar',cargo:''},a=artP(p),fem=a=='a',
   un=unidDe(p),servindo=un?', servindo '+un.replace(/^da /,'na ').replace(/^do /,'no '):'',
-  qual=(v.qualif||'').trim()?esc(v.qualif.trim()):`${p.tipo=='civil'?'civil':'militar'}${p.tipo=='civil'?'':', '+esc(p.posto)}${servindo}`,
+  qual=(v.qualif||'').trim()?esc(v.qualif.trim()):qualPessoa(p),
   loc0=(v.local||'na Assessoria de Pessoal').trim(),loc=/^(a|o) /i.test(loc0)?'n'+loc0:loc0,
-  PAP={testemunha:['a testemunha','pela testemunha inquirida'],ofendido:[fem?'a ofendida':'o ofendido',fem?'pela ofendida':'pelo ofendido'],sindicado:[fem?'a sindicada':'o sindicado',fem?'pela sindicada':'pelo sindicado']}[papel],
-  COMP={testemunha:`após prestar o compromisso de dizer a verdade e ser alertad${a} sobre o conteúdo do art. 346 do Código Penal Militar (CPM), que trata do crime de falso testemunho e falsa perícia,`,ofendido:'ciente dos fatos e da finalidade do ato,',sindicado:'ciente dos fatos e do prazo de 3 (três) dias úteis para defesa prévia,'}[papel],
+  PAP={denunciante:[fem?'a denunciante':'o denunciante',fem?'pela denunciante':'pelo denunciante'],testemunha:['a testemunha','pela testemunha inquirida'],ofendido:[fem?'a ofendida':'o ofendido',fem?'pela ofendida':'pelo ofendido'],sindicado:[fem?'a sindicada':'o sindicado',fem?'pela sindicada':'pelo sindicado']}[papel],
+  COMP={denunciante:'ciente dos fatos e da finalidade do ato,',testemunha:`após prestar o compromisso de dizer a verdade e ser alertad${a} sobre o conteúdo do art. 346 do Código Penal Militar (CPM), que trata do crime de falso testemunho e falsa perícia,`,ofendido:'ciente dos fatos e da finalidade do ato,',sindicado:'ciente dos fatos e do prazo de 3 (três) dias úteis para defesa prévia,'}[papel],
   ti=v.tinq&&pes(v.tinq),sp=papel=='sindicado'?[]:(v.sdop||[]).map(pes).filter(Boolean),
   quem=papel=='sindicado'?`${PAP[0]}, ${nomeH(p)}`:`${PAP[0]}, ${aoSr(p)} ${negGuerra(p)}`,
   pf=(v.perguntas||'').trim(),temFim=/algo mais a declarar/i.test(pf),
@@ -1335,10 +1381,10 @@ const termoInq=(c,v,papel,p0)=>{const p=p0||{posto:'',nome:'(NOME)',guerra:'',ti
   assT=ass.length>1?ass.slice(0,-1).join(', ')+' e '+ass[ass.length-1]:ass[0],
   as1=(n,r)=>`<br><p class="c ass"><b>${esc(n)}</b><br>${r}</p>`;
  let h=`<h4>TERMO DE INQUIRIÇÃO DE ${papel.toUpperCase()}</h4><br>`+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, ${esc(loc)}, compareceu ${quem}${papel=='sindicado'?'':', '+qual}, ${COMP} foi <b>perguntado</b> se tem conhecimento do fato que deu origem à presente sindicância, instaurada com a ${portariaRef(c)}, ${artP(c.aut)=='a'?'da':'do'} ${srH(c.aut)}${c.aut.cargo?', '+esc(c.aut.cargo):''}, e seus anexos, os quais foram lidos, <b>respondeu que</b> sim. ${qa(pf)} ${temFim?'':'<b>Perguntado</b>, ainda, se tem algo mais a declarar, <b>respondeu que</b> não. '}E como nada mais disse, nem lhe foi perguntado, dou por encerrado o presente depoimento, iniciado às ${v.inicio||'__:__'} horas e terminado às ${v.fim||'__:__'} horas, que depois de lido e achado conforme, vai devidamente assinado ${assT}.`);
- h+=`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+assina(assinante(c.sdt),'Encarregado da Sindicância')+as1(assinante(p),papel=='testemunha'?'Testemunha':papel=='ofendido'?'Ofendido':'Sindicado');
+ h+=`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+assina(assinante(c.sdt),'Encarregado da Sindicância')+as1(assinante(p),{testemunha:'Testemunha',ofendido:'Ofendido',denunciante:'Denunciante',sindicado:'Sindicado'}[papel]);
  sp.forEach(x=>{h+=as1(assinante(x),'Sindicado')});if(ti)h+=as1(assinante(ti),'Testemunha de inquirição');
  return h};
-const CAMPOS_INQ2=(pre=[])=>[...pre,['tinq','Testemunha de inquirição (opcional)','pessoa','',1],['local','Local (com artigo: na / no)','text','na Assessoria de Pessoal'],['qualif','Qualificação (opcional: nascimento, estado civil, filiação, residência, identidade)','area','',1],['inicio','Início','time','10:00'],['fim','Término','time','10:40'],['perguntas','Perguntas e respostas (uma por linha: pergunta | resposta)','area',PERG]];
+const CAMPOS_INQ2=(pre=[],tipo=1)=>[...pre,...(tipo?[['tipoInq','Tipo do inquirido','tipoinq','',1]]:[]),['temaT','Tema das perguntas','temasel','',1],['tinq','Testemunha de inquirição (opcional)','pessoa','',1],['local','Local (com artigo: na / no)','text','na Assessoria de Pessoal'],['qualif','Qualificação (opcional; se vazio, usa o cadastro da pessoa)','area','',1],['inicio','Início','time','10:00'],['fim','Término','time','10:40'],['perguntas','Perguntas e respostas','perg',PERG]];
 const SDOP=['sdop','Sindicados presentes (assinam o termo)','ssel','',1];
 
 const respondido=v=>linhas(v.perguntas).every(l=>l.split('|')[1]?.trim())?'':'Cada linha precisa ter pergunta | resposta.';
@@ -1385,7 +1431,7 @@ const PECAS=[
   return diex(c,nomeH(t)+(u?', '+u:''),'notificação para inquirição de testemunha',h,aoA(t),anexosLst(v.anexos))+`<br><p>Declaro que tenho ciência em: ____/____/______ às ____:____ horas.</p><br><br><br><p class="c ci">${assinanteH(t)}<br>Testemunha</p>`}],
 ['inq_ofendido','3. Inquirições','Termo: denunciante ou ofendido',['despacho'],[['pessoa','Quem será ouvido','pessoa'],...CAMPOS_INQ2([SDOP])],(c,v)=>termoInq(c,v,'ofendido',pes(v.pessoa)),(c,v)=>respondido(v)||ordemInq(c,v,1)],
 ['inq_testemunha','3. Inquirições','Termo: testemunha',['despacho'],[['pessoa','Testemunha','pessoa'],...CAMPOS_INQ2([SDOP])],(c,v)=>termoInq(c,v,'testemunha',pes(v.pessoa)),(c,v)=>respondido(v)||ordemInq(c,v,2)],
-['inq_sindicado','3. Inquirições','Termo: sindicado',['not_sindicado'],CAMPOS_INQ2(),(c,v)=>termoInq(c,v,'sindicado',c.sdo),(c,v)=>respondido(v)||ordemInq(c,v,3)||antecInq(c,v)],
+['inq_sindicado','3. Inquirições','Termo: sindicado',['not_sindicado'],CAMPOS_INQ2([],0),(c,v)=>termoInq(c,v,'sindicado',c.sdo),(c,v)=>respondido(v)||ordemInq(c,v,3)||antecInq(c,v)],
 ['cert_defesa','4. Defesa prévia e instrução','Certidão: defesa prévia',['inq_sindicado'],[['resultado','Resultado','text','sem que o sindicado apresentasse']],
  (c,v)=>certidao(c,v,iso(uteis(D(achar(c.s,'inq_sindicado').data),3)),'defesa prévia','de 3 (três) dias úteis, contados da inquirição do sindicado'),
  c=>{const l=uteis(D(achar(c.s,'inq_sindicado').data),3);return c.d<=l?`O prazo vai até 23h59 de ${br(l)}. Certifique a partir de ${br(uteis(l,1))}.`:''}],
@@ -1471,6 +1517,9 @@ function gerar(f){const v=dados(f);let data=v.data;delete v.data;if(sel_=='abert
  const r=pecaEd?atualizar(atual,pecaEd,data,v):criar(atual,sel_,data,v);if(typeof r=='string')return erro(f,r);const sg=seguir&&!pecaEd;seguir=0;fechaModalPeca();peca=r;rolarPara=r.uid;ver();if(sg){const n=proxPeca(atual);if(n)abrirPeca(n[0])}}
 function entrada([n,r,t,padrao='']){
  if(t=='anexos')return `<label>${r}</label><div class="anx"><input type="file" id="pa_f" multiple hidden onchange="addAnexosPeca(this)"><button type="button" class="sec mini" onclick="document.getElementById('pa_f').click()">Selecionar arquivos</button><div id="pa_l" class="anx-l"></div></div><small class="dica">Os arquivos aparecem na lista de anexos do documento e logo depois dele.</small>`;
+ if(t=='perg')return `<label>${r}</label><div class="pq"><div id="pq_l"></div><button type="button" class="sec mini" onclick="pqAdd()">+ Adicionar pergunta</button></div><small class="dica">Siga a ordem lógica do depoimento: identificação e vínculo com o serviço, o fato, as circunstâncias e causas, o socorro e as consequências. A pergunta final (“algo mais a declarar”) entra sozinha.</small><textarea name="${n}" hidden></textarea>`;
+ if(t=='tipoinq')return `<label>${r}</label><select name="${n}" onchange="pqRecarrega()">${[['testemunha','Testemunha'],['ofendido','Ofendido'],['denunciante','Denunciante']].map(([k,x])=>`<option value="${k}">${x}</option>`).join('')}</select>`;
+ if(t=='temasel')return `<label>${r}</label><select name="${n}" onchange="pqRecarrega()"><option value="">Sem tema (digitar as perguntas)</option>${db.temas.map(x=>`<option value="${x.id}">${esc(x.nome)}</option>`).join('')}</select>`;
  if(t=='tsel'||t=='ssel'){const T=t=='tsel',l=(T?((atual&&atual.tst)||[]):sdosDe(atual||{})).map(pes).filter(Boolean);return `<label>${r}</label>`+(l.length?`<div class="tsel">${l.map(o=>`<label class="chk"><input type="checkbox" name="${n}" value="${o.id}"> ${esc(nomeP(o))}</label>`).join('')}</div><small class="dica">${T?'Deixe em branco para pedir apenas a presença do sindicado.':'Marque quem acompanhou a inquirição. Deixe em branco se ninguém acompanhou.'}</small>`:`<p class="aviso">${T?'Nenhuma testemunha cadastrada nesta sindicância; o documento será só do sindicado.':'Nenhum sindicado cadastrado nesta sindicância.'}</p>`)}
  if(t=='rich')return `<label>${r}</label><div class="ed"><div class="ed-b" role="toolbar" aria-label="Formatação do texto">${EDB}${EDX}</div><div id="n_p${n}" class="ed-t" contenteditable="true" role="textbox" aria-multiline="true" aria-label="${esc(r)}"></div></div>`;
  if(t=='area')return `<label>${r}</label><textarea name="${n}" rows="${n=='perguntas'?5:3}">${esc(padrao)}</textarea>`;
@@ -1522,9 +1571,10 @@ function abrirModalPeca(id,ed){if(!atual)return;sel_=id;pecaEd=ed||null;const d=
  m.innerHTML=`<div class="fundo fp"><div class="caixa larga port" role="dialog" aria-modal="true" aria-label="${esc(d[2])}"><div class="topo" style="display:flex;justify-content:space-between;align-items:flex-start;gap:12px"><h2 style="margin:0">${ed?'Editar: ':''}${esc(d[2])}${id=='despacho'&&!ed?' <small class="aviso">(nº '+(atual.pecas.filter(x=>x.id=='despacho').length+1)+' no processo; o número não sai no documento)</small>':''}</h2><button type="button" class="btn-x" aria-label="Fechar" data-tip="Fechar" onclick="fechaModalPeca()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>${formPeca(id)}</div></div>`;
  if(ed){const f=m.querySelector('form');const set=(n,v)=>{const el=f.elements[n];if(el&&v!=null)el.value=v};set('data',ed.data);set('sdo',ed.v.sdo);for(const c of d[4]){if(c[2]=='tsel'||c[2]=='ssel')f.querySelectorAll('input[name="'+c[0]+'"]').forEach(x=>{x.checked=(ed.v[c[0]]||[]).map(String).includes(x.value)});else if(c[2]!='rich')set(c[0],ed.v[c[0]])}}
  ajustaPort();
+ if(d[4].some(c=>c[2]=='perg'))pqIniciaModal(ed);
  if(d[4].some(c=>c[2]=='anexos'))renderAnxPeca();
  for(const c of d[4])if(c[2]=='rich'){edAtivo='p'+c[0];const h=document.getElementById('n_p'+c[0]);if(ed&&h)h.innerHTML=rasc['p'+c[0]];montaEditor('p'+c[0])}
- if(!ed){const f=m.querySelector('form'),de=f.elements['data'];if(de&&!de.value)de.value=dataSug(atual);const pt=f.elements['pessoa'];if(pt&&id=='not_testemunha'){const us=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.pessoa)),q=tstPend(atual).find(x=>!us.includes(x))||(atual.tst||[]).map(String).find(x=>!us.includes(x));if(q!=null)pt.value=q}const tm=temaDe(atual);if(tm){const PP={inq_testemunha:'testemunha',inq_ofendido:'ofendido',inq_sindicado:'sindicado'},pf=f.elements['perguntas'];if(pf&&PP[id]){const tx=pergTema(atual,PP[id]);if(tx)pf.value=tx}const dc=f.elements['docs'];if(dc&&tm.docs&&['despacho','not_sindicado'].includes(id))dc.value=tm.docs}
+ if(!ed){const f=m.querySelector('form'),de=f.elements['data'];if(de&&!de.value)de.value=dataSug(atual);const pt=f.elements['pessoa'];if(pt&&id=='not_testemunha'){const us=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.pessoa)),q=tstPend(atual).find(x=>!us.includes(x))||(atual.tst||[]).map(String).find(x=>!us.includes(x));if(q!=null)pt.value=q}const tm=temaDe(atual);if(tm){const dc=f.elements['docs'];if(dc&&tm.docs&&['despacho','not_sindicado'].includes(id))dc.value=tm.docs}
  const se=f.elements['sdo'];if(se){const usados=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.sdo));const q=sdosDe(atual).find(x=>!usados.includes(String(x)));if(q!=null)se.value=String(q)}}
  (m.querySelector('input,textarea,select,.ed-t'))?.focus()}
 function fechaModalPeca(){const m=document.getElementById('modal-peca');if(m)m.innerHTML='';pecaEd=null}
@@ -1622,7 +1672,7 @@ function rolou(){if(rafRol)return;rafRol=requestAnimationFrame(()=>{rafRol=0;con
  if(c.scrollTop+c.clientHeight>=c.scrollHeight-4&&ws.length)uid=ws[ws.length-1].dataset.uid;
  if(uid&&(!peca||String(peca.uid)!=uid))marcaAtual(uid,false)})}
 let infoAberto=true;function infoAlterna(){infoAberto=!infoAberto;ver()}
-function confirmaDlg(titulo,msg,rotulo,fn){const o=document.createElement('div');o.id='conf-ex';o.className='fundo';o.innerHTML=`<div class="caixa conf" role="alertdialog" aria-modal="true" aria-labelledby="conf-t"><h3 id="conf-t">${titulo}</h3><p>${msg}</p><div class="conf-b"><button type="button" class="sec" id="conf-n">Cancelar</button><button type="button" class="perigo-s" id="conf-s">${rotulo}</button></div></div>`;document.body.appendChild(o);const f=()=>{o.remove();document.removeEventListener('keydown',k,true)};const k=e=>{if(e.key=='Escape'){e.stopPropagation();f()}};document.addEventListener('keydown',k,true);o.onclick=e=>{if(e.target===o)f()};o.querySelector('#conf-n').onclick=f;o.querySelector('#conf-s').onclick=()=>{f();fn()};o.querySelector('#conf-n').focus()}
+function confirmaDlg(titulo,msg,rotulo,fn,nao){const o=document.createElement('div');o.id='conf-ex';o.className='fundo';o.innerHTML=`<div class="caixa conf" role="alertdialog" aria-modal="true" aria-labelledby="conf-t"><h3 id="conf-t">${titulo}</h3><p>${msg}</p><div class="conf-b"><button type="button" class="sec" id="conf-n">Cancelar</button><button type="button" class="perigo-s" id="conf-s">${rotulo}</button></div></div>`;document.body.appendChild(o);const f=()=>{o.remove();document.removeEventListener('keydown',k,true)};const k=e=>{if(e.key=='Escape'){e.stopPropagation();f();nao&&nao()}};document.addEventListener('keydown',k,true);o.onclick=e=>{if(e.target===o){f();nao&&nao()}};o.querySelector('#conf-n').onclick=()=>{f();nao&&nao()};o.querySelector('#conf-s').onclick=()=>{f();fn()};o.querySelector('#conf-n').focus()}
 function pedirExclusao(){if(!peca)return;confirmaDlg('Excluir esta peça?',esc(def(peca.id)[2])+' será removida do processo. Essa ação não pode ser desfeita.','Excluir peça',excluirPeca)}
 let editando=null;
 const ibf=(modo,fn,dica,cl='')=>`<button type="button" class="ib ib-${modo} ${cl}" data-tip="${dica}" aria-label="${dica}" onclick="event.stopPropagation();${fn}"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB[modo]}</svg></button>`;
@@ -1838,7 +1888,7 @@ async function baixarPdf(todas=true){
 function exemplo(){
  tela='Painel';modal=null;const base=JSON.parse(ORIGINAL);for(const k of ['om','pes'])base[k].forEach(x=>{if(!db[k].some(y=>y.id==x.id))db[k].push(x)});const nup='00000.000099/2026-00';let s=db.sind.find(x=>x.nup==nup);
  if(!s){s={om:'1',nup,portaria:'099-Sind/OM Ex',secao:'Seção de Justiça',assunto:'Instauração de sindicância',texto:'<p style="text-indent:50px">Instauro a presente sindicância com o objetivo de <b>averiguar um fato fictício</b> ocorrido na OM, delegando-vos, para este fim, as atribuições que me competem, devendo os trabalhos ser concluídos no prazo de 30 (trinta) dias corridos, contados da data do recebimento desta Portaria.</p>',anexos:[{orig:'anexo1.pdf',nome:'Parte de exemplo'}],data:'2026-09-01',receb:'',objeto:'averiguar um fato fictício ocorrido na OM',aut:'1',sdt:'2',sdo:'3',sdos:['3'],tst:['4','5'],cab:[...db.om.find(o=>o.id==1).cab],pecas:[]};db.sind.push(s);
-  const padrao=id=>Object.fromEntries(def(id)[4].map(c=>[c[0],c[3]||(c[2]=='pessoa'?'4':c[4]?'':'Texto de exemplo.')]));
+  const padrao=id=>Object.fromEntries(def(id)[4].map(c=>[c[0],c[3]||(c[2]=='pessoa'?'4':c[4]||c[2]=='tipoinq'||c[2]=='temasel'?'':'Texto de exemplo.')]));
   const passo=(id,data,extra={})=>{const r=criar(s,id,data,{...padrao(id),...extra});if(typeof r=='string')throw Error(id+': '+r)};
   s.pecas.push({uid:Date.now()+Math.random(),id:'portaria',data:'2026-09-01',v:{},num:''});passo('capa','2026-09-03');passo('abertura','2026-09-03',{receb:'2026-09-02'});passo('despacho','2026-09-03');
   passo('not_sindicado','2026-09-04',{quando:'2026-09-14'});passo('com_cmt','2026-09-04',{dest:'1',quando:'2026-09-14'});passo('not_ofendido','2026-09-04',{quando:'2026-09-14',pessoa:'5'});
