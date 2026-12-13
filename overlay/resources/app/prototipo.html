@@ -1332,6 +1332,7 @@ const diex=(c,para,assunto,corpo,artigo='Ao',anexos='')=>`<p>DIEx nº ${c.num}-S
 const nomeId=id=>nomeH(pes(id));
 const portariaNum=(s,om=db.om.find(o=>o.id==s.om))=>/^\s*\d+\s*$/.test(s.portaria||'')?`${s.portaria.trim()}-${s.ptipo||'Sind'}${s.secao&&s.secao.trim()?'/'+s.secao.trim():''}${om?'/'+om.sigla:''}`:(s.portaria||'');
 const portariaRef=c=>`Portaria nº ${esc(portariaNum(c.s,c.om))}, de ${ext(c.s.data)}`;
+const artOmNome=n=>{const w=String(n||'').trim().split(/\s+/)[0].toLowerCase();return (/(a|ção|são|dade|gem)$/.test(w)||['base','região','sede'].includes(w))&&!['gabinete','estado-maior'].includes(w)&&!/^(estado|comando|batalh)/.test(w)?'da':'do'};
 const termoSimples=(c,t,texto)=>titulo(t,c)+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, ${texto}, do que, para constar, lavrei o presente termo.`)+doSind(c);
 const achar=(s,id)=>s.pecas.filter(p=>p.id==id).at(-1);
 const qa=t=>linhas(t).map(l=>{const [q,...r]=l.split('|');return `<b>Perguntado</b> ${esc(q.trim())}, <b>respondeu que</b> ${esc(r.join('|').trim())}.`}).join(' ');
@@ -1398,6 +1399,7 @@ const ordemInq=(c,v)=>{const a=hm(v.inicio),b=hm(v.fim),dia=c.v.data;if(a==null|
  for(const p of c.s.pecas){if(!INQ_IDS.includes(p.id)||p.uid==c.v.uid||p.data!=dia)continue;const x=hm(p.v&&p.v.inicio),y=hm(p.v&&p.v.fim);if(x==null||y==null)continue;
   if(a<y&&x<b)return `Esse horário choca com outra inquirição do mesmo dia (${def(p.id)[2]}, das ${p.v.inicio} às ${p.v.fim}). Escolha outro horário.`}return ''};
 const horaLivre=(s,dia,uid)=>{const l=(s.pecas||[]).filter(p=>INQ_IDS.includes(p.id)&&p.data==dia&&p.uid!=uid).map(p=>[hm(p.v&&p.v.inicio),hm(p.v&&p.v.fim)]).filter(x=>x[0]!=null&&x[1]!=null),f=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');let a=9*60+30;for(let k=0;k<30;k++){const b=a+40;const c=l.find(x=>a<x[1]&&x[0]<b);if(!c)return [f(a),f(b)];a=c[1]+10}return ['10:00','10:40']};
+const CERT_DEF_RES='sem que o mesmo apresentasse defesa prévia ou documentos para serem anexados a presente sindicância';
 const certidao=(c,v,base,oque,ref)=>titulo('CERTIDÃO',c)+par(`Certifico que, em ${dt(base)}, decorreu o prazo concedido ${ref}, ${esc(v.resultado)} ${oque}.`)+par('Do que, para constar, lavrei o presente termo.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c);
 
 // [id, fase, nome, pré-requisitos, campos, texto, validação]
@@ -1437,10 +1439,11 @@ const PECAS=[
 ['inq_sindicado','3. Inquirições','Termo: sindicado',['not_sindicado'],CAMPOS_INQ2([],0),(c,v)=>termoInq(c,v,'sindicado',c.sdo),(c,v)=>respondido(v)||ordemInq(c,v,1)||antecInq(c,v)],
 ['inq_testemunha','3. Inquirições','Termo: testemunha',['despacho'],[['pessoa','Testemunha','pessoa'],...CAMPOS_INQ2([SDOP])],(c,v)=>termoInq(c,v,'testemunha',pes(v.pessoa)),(c,v)=>respondido(v)||ordemInq(c,v,2)],
 ['inq_ofendido','3. Inquirições','Termo: denunciante ou ofendido',['despacho'],[['pessoa','Quem será ouvido','pessoa'],...CAMPOS_INQ2([SDOP])],(c,v)=>termoInq(c,v,'ofendido',pes(v.pessoa)),(c,v)=>respondido(v)||ordemInq(c,v,3)],
-['cert_defesa','4. Defesa prévia e instrução','Certidão: defesa prévia',['inq_sindicado'],[['resultado','Resultado','text','sem que o sindicado apresentasse']],
- (c,v)=>certidao(c,v,iso(uteis(D(achar(c.s,'inq_sindicado').data),3)),'defesa prévia','de 3 (três) dias úteis, contados da inquirição do sindicado'),
- c=>{const l=uteis(D(achar(c.s,'inq_sindicado').data),3);return c.d<=l?`O prazo vai até 23h59 de ${br(l)}. Certifique a partir de ${br(uteis(l,1))}.`:''}],
-['enc_instrucao','4. Defesa prévia e instrução','Termo de encerramento da instrução',['cert_defesa'],[],c=>termoSimples(c,'TERMO DE ENCERRAMENTO DA INSTRUÇÃO',`encerro a instrução da presente sindicância, instaurada pela ${portariaRef(c)}`)],
+['cert_defesa','4. Defesa prévia e instrução','Certidão: defesa prévia',['inq_sindicado'],[['resultado','Resultado do prazo','area',CERT_DEF_RES,1]],
+ (c,v)=>{const q=achar(c.s,'inq_sindicado'),r=(v.resultado||'').trim(),res=!r||r=='sem que o sindicado apresentasse'?CERT_DEF_RES:r,f=artP(c.sdo)=='a';
+  return titulo('CERTIDÃO',c)+par(`Certifico que, em ${simples(D(c.v.data))}, decorreu o prazo concedido de 3 (três) dias úteis, a contar do dia ${simples(D(q.data))}, como relatado no Termo de Inquirição d${f?'a Sindicada':'o Sindicado'}, ${f?res.replace(/\bo mesmo\b/g,'a mesma'):res}${/[.!?]$/.test(res)?'':'.'}`)+par('Do que para constar, lavrei o presente termo.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c)},
+ c=>{const l=uteis(D(achar(c.s,'inq_sindicado').data),3);return c.d<l?`O prazo vai até 23h59 de ${br(l)}. Certifique a partir de ${br(l)}.`:''}],
+['enc_instrucao','4. Defesa prévia e instrução','Termo de encerramento da instrução',['cert_defesa'],[],c=>termoSimples(c,'TERMO DE ENCERRAMENTO DE INSTRUÇÃO',`no quartel ${artOmNome(c.om.nome)} ${esc(c.om.nome)}, encerro os trabalhos de instrução atinentes à presente sindicância, procedida em cumprimento ao determinado na ${portariaRef(c)}, ${artP(c.aut)=='a'?'da':'do'} ${srH(c.aut)}${c.aut.cargo?', '+esc(c.aut.cargo):''}`)],
 ['desp_alegacoes','5. Alegações finais','Despacho: alegações finais',['enc_instrucao'],[],c=>titulo('DESPACHO',c)+par(`Encerrada a instrução, notifique-se o sindicado ${nomeH(c.sdo)} para vista dos autos e apresentação de alegações finais no prazo de 5 (cinco) dias corridos.`)+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c)],
 ['not_alegacoes','5. Alegações finais','DIEx: notificação para alegações finais',['desp_alegacoes'],[],c=>diex(c,srH(c.sdo),'vista dos autos e alegações finais',par('1. Notifico Vossa Senhoria para, no prazo de 5 (cinco) dias corridos, apresentar alegações finais por escrito, caso queira.')+par('2. Os autos estão à sua disposição para vista.'),aoA(c.sdo))+'<br><p>Ciente em: ____/____/______<br><br>_______________________<br>Sindicado</p>'],
 ['cert_alegacoes','5. Alegações finais','Certidão: alegações finais',['not_alegacoes'],[['resultado','Resultado','text','sem que o sindicado apresentasse']],
