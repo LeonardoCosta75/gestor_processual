@@ -33,11 +33,28 @@ rep("function addAnexos(inp){anxRec=false;for(const f of inp.files)rasc.anexos.p
 a = '<p class=\\"c\\"><small>(Documento a ser juntado nesta posição)</small></p>`}]'
 a = '<br><p class="c"><small>(Documento a ser juntado nesta posição)</small></p>`}]'
 rep(a, '${a.arq?\'\':\'<br><p class="c"><small>(Documento a ser juntado nesta posição)</small></p>\'}`}]')
+rep("for(let k=f[0];k<f[1];k++){const a=document.createElement('article');a.className='folha-p pg-svg';",
+    "const an=ord[n].id=='anexo'?(s.anexos||[])[ord[n].k]:null,com=!!(an&&an.arq);for(let k=f[0];k<(com?f[0]:f[1]);k++){const a=document.createElement('article');a.className='folha-p pg-svg';")
 rep("a.innerHTML=paginaSvg(L.rec[k],L.AW,L.AH);w.append(a)}});",
-    "a.innerHTML=paginaSvg(L.rec[k],L.AW,L.AH);w.append(a)}\n"
-    "  const an=ord[n].id=='anexo'?(s.anexos||[])[ord[n].k]:null;if(an&&an.arq){const d=document.createElement('article');d.className='folha-p pg-doc';d.setAttribute('onclick',`marcaAtual('${ord[n].uid}')`);d.innerHTML=`<iframe src=\"/api/anexos/${an.arq}\" title=\"${esc(an.nome)}\"></iframe>`;w.append(d)}});")
+    "a.innerHTML=paginaSvg(L.rec[k],L.AW,L.AH);w.append(a)}\n  if(com)paginasAnexo(w,an,ord[n].uid,seq)});")
+# o anexo é mostrado direto na rolagem, página a página em A4 (PDF via pdf.js, imagem direta)
+rep("function ajustaFolhas(){",
+    """const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/',anxCache={};
+const pdfjsCarga=()=>window.pdfjsLib?Promise.resolve(window.pdfjsLib):(window.__pdfjsP||(window.__pdfjsP=new Promise((ok,no)=>{const sc=document.createElement('script');sc.src=PDFJS+'pdf.min.js';sc.onload=()=>{pdfjsLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.js';ok(pdfjsLib)};sc.onerror=()=>{window.__pdfjsP=null;no(new Error('pdfjs'))};document.head.append(sc)})));
+const folhaDoc=(uid,html,cl='')=>{const d=document.createElement('article');d.className='folha-p pg-doc '+cl;d.setAttribute('onclick',`marcaAtual('${uid}')`);d.innerHTML=html;return d};
+async function paginasAnexo(w,an,uid,seq){
+ const url='/api/anexos/'+an.arq,ok=()=>seq==pintaSeq&&w.isConnected,tit=esc(an.nome||'Anexo');
+ const poe=urls=>{w.querySelectorAll('.pg-doc').forEach(x=>x.remove());urls.forEach((u,i)=>w.append(folhaDoc(uid,`<img src="${u}" alt="${tit}, página ${i+1}">`)))};
+ if(anxCache[an.arq]){poe(anxCache[an.arq]);return}
+ if(/^image\//.test(an.mime||'')){anxCache[an.arq]=[url];poe([url]);return}
+ w.append(folhaDoc(uid,`<p class="pg-ld">Carregando o anexo "${tit}"…</p>`,'pg-ld'));
+ try{const lib=await pdfjsCarga(),doc=await lib.getDocument(url).promise,urls=[];
+  for(let i=1;i<=doc.numPages;i++){if(!ok())return;const pg=await doc.getPage(i),v0=pg.getViewport({scale:1}),esc_=Math.max(1,Math.min(3,1588/Math.max(v0.width,v0.height))),v=pg.getViewport({scale:esc_}),cv=document.createElement('canvas');cv.width=Math.ceil(v.width);cv.height=Math.ceil(v.height);await pg.render({canvasContext:cv.getContext('2d'),viewport:v}).promise;urls.push(cv.toDataURL('image/jpeg',.92))}
+  anxCache[an.arq]=urls;if(ok())poe(urls)}
+ catch(e){if(!ok())return;w.querySelectorAll('.pg-doc').forEach(x=>x.remove());w.append(folhaDoc(uid,`<p class="pg-ld">Não foi possível exibir "${tit}" aqui. <a href="${url}" target="_blank" rel="noopener">Abrir o arquivo</a></p>`,'pg-ld'))}}
+function ajustaFolhas(){""")
 rep(".folha-p .l{text-align:left}",
-    ".folha-p .l{text-align:left}\n.folha-p.pg-doc{padding:0;height:1123px;overflow:hidden}.folha-p.pg-doc::after{display:none}.folha-p.pg-doc iframe{display:block;width:100%;height:100%;border:0;background:#fff}")
+    ".folha-p .l{text-align:left}\n.folha-p.pg-doc{padding:0;height:1123px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff}.folha-p.pg-doc::after{display:none}.folha-p.pg-doc img{display:block;width:auto;height:auto;max-width:100%;max-height:100%}.folha-p.pg-doc.pg-ld{color:#666;font:14px/1.4 sans-serif;text-align:center;padding:40px}")
 
 open(dst, 'w', encoding='utf-8').write(s)
 print('ok', len(s))
