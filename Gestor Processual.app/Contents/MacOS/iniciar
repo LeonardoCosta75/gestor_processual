@@ -1,0 +1,6 @@
+#!/bin/bash
+# Abre o Terminal executando o iniciador na pasta do projeto (a pasta que contém este .app).
+APP="$(cd "$(dirname "$0")/../.." && pwd)"
+PASTA="$(dirname "$APP")"
+chmod +x "$PASTA/Iniciar Gestor Processual.command" 2>/dev/null
+open -a Terminal "$PASTA/Iniciar Gestor Processual.command"
