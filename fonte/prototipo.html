@@ -566,7 +566,8 @@ const PAPEIS={aut:'Autoridade instauradora',sdt:'Sindicante',sdo:'Sindicado',ofe
 const sdosDe=s=>s.sdos&&s.sdos.length?s.sdos:(s.sdo?[s.sdo]:[]);
 const nomesSdo=s=>sdosDe(s).map(i=>nomeP(pes(i))).join('; ');
 const SDO_PECAS=['not_sindicado','com_cmt','inq_sindicado','desp_alegacoes','not_alegacoes'],SO_SDO=['not_sindicado','com_cmt','inq_sindicado','cert_defesa','desp_alegacoes','not_alegacoes','cert_alegacoes'];
-const oculta=(s,id)=>SO_SDO.includes(id)&&!sdosDe(s).length,totTipos=s=>PECAS.filter(p=>!oculta(s,p[0])).length;
+const tstPend=s=>(s.tst||[]).map(String).filter(t=>!(s.pecas||[]).some(p=>p.id=='com_cmt'&&((p.v&&p.v.tsel)||[]).map(String).includes(t))),
+oculta=(s,id)=>(SO_SDO.includes(id)&&!sdosDe(s).length)||(id=='not_testemunha'&&!(s.pecas||[]).some(p=>p.id==id)&&!tstPend(s).length),totTipos=s=>PECAS.filter(p=>!oculta(s,p[0])).length;
 const PAPEL_CAMPO={'Ofendido':'ofe','Quem será ouvido':'ofe','Testemunha':'tst'};
 const atuacoes=p=>{const r={};db.sind.forEach(x=>{const a=new Set();if(String(x.aut)==String(p.id))a.add('aut');if(String(x.sdt)==String(p.id))a.add('sdt');if(sdosDe(x).map(String).includes(String(p.id)))a.add('sdo');if((x.tst||[]).map(String).includes(String(p.id)))a.add('tst');(x.pecas||[]).forEach(c=>{if(c.v&&c.v.pessoa==p.id)a.add(c.id=='inq_testemunha'?'tst':'ofe')});a.forEach(k=>(r[k]||=[]).push(x))});return r};
 const ROTK={aut:'autoridade instauradora',sdt:'sindicante',sdo:'sindicado',ofe:'ofendido ou denunciante',tst:'testemunha'};
@@ -1236,7 +1237,12 @@ const PECAS=[
   const sd=c.sdo,mesma=ts.length&&unidDe(sd)&&unidDe(sd)==unidDe(ts[ts.length-1])&&(sd.secao||'').trim();
   h+=`${art(sd)} ${nomeH(sd)}${mesma?', também dessa Seção':un(sd)}, no dia ${ext(v.quando)}, às ${(v.hora||'14:00')}h, ${loc}, a fim de ser ouvid${artP(sd)}, na condição de sindicado em sindicância da qual sou encarregado por meio da ${portariaRef(c)}, ${art(c.aut)} ${srH(c.aut)}${c.aut.cargo?', '+esc(c.aut.cargo):''}`;
   return diex(c,ao,`solicitação de inquirição de ${ts.length>1?'testemunhas e ':ts.length?'testemunha e ':''}sindicado`,'<p style="text-indent:50px">'+h+'.</p>','A',anexosLst(v.anexos))}],
-['not_ofendido','2. Despacho e notificações','DIEx: notificação do ofendido',['despacho'],[['pessoa','Ofendido','pessoa'],...CAMPOS_AUD],(c,v)=>diex(c,srH(pes(v.pessoa)),'notificação para inquirição',par(`Venho, por meio deste, notificar Vossa Senhoria de que está marcada para o dia ${ext(v.quando)}, às ${v.hora} horas${noLocal(v)}, a fim de prestar declarações na sindicância instaurada pela ${portariaRef(c)}.`),aoA(pes(v.pessoa)))],
+['not_testemunha','2. Despacho e notificações','DIEx: notificação da testemunha',['despacho'],[['pessoa','Testemunha','pessoa'],...CAMPOS_AUD,['docs','Documentos que a testemunha deve levar à inquirição (opcional)','area','',1],['anexos','Anexos (arquivos de referência)','anexos','',1]],
+ (c,v)=>{const t=pes(v.pessoa)||{posto:'',nome:'(TESTEMUNHA)',guerra:'',cargo:'',tipo:'militar'},u=unidDe(t),loc=esc(v.local||'na sede desta Organização Militar');let n=0;const it=x=>par(`${++n}. ${x}`);
+  let h=it(`Venho, por meio deste, notificar Vossa Senhoria de que foi arrolad${artP(t)} como testemunha na sindicância instaurada pela ${portariaRef(c)}, para ${esc(c.s.objeto)}, razão pela qual deverá prestar depoimento sobre os fatos de que tenha conhecimento.`)
+   +it(`A audiência para sua inquirição está marcada para o dia ${ext(v.quando)}, às ${v.hora} horas, ${loc}.`);
+  if(v.docs)h+=it(`Solicito, ainda, que compareça à inquirição com ${esc(v.docs)}.`);
+  return diex(c,nomeH(t)+(u?', '+u:''),'notificação para inquirição de testemunha',h,aoA(t),anexosLst(v.anexos))+`<br><p>Declaro que tenho ciência em: ____/____/______ às ____:____ horas.</p><br><br><br><p class="c ci">${assinanteH(t)}<br>Testemunha</p>`}],
 ['inq_ofendido','3. Inquirições','Termo: denunciante ou ofendido',['despacho'],[['pessoa','Quem será ouvido','pessoa'],...CAMPOS_INQ],(c,v)=>inquirir(c,v,'OFENDIDO',nomeId(v.pessoa),'e, ciente dos fatos,'),(c,v)=>respondido(v)||ordemInq(c,v,1)],
 ['inq_testemunha','3. Inquirições','Termo: testemunha',['despacho'],[['pessoa','Testemunha','pessoa'],...CAMPOS_INQ],(c,v)=>inquirir(c,v,'TESTEMUNHA',nomeId(v.pessoa),'após prestar o compromisso de dizer a verdade e ser alertada sobre o art. 346 do Código Penal Militar,'),(c,v)=>respondido(v)||ordemInq(c,v,2)],
 ['inq_sindicado','3. Inquirições','Termo: sindicado',['not_sindicado'],CAMPOS_INQ,(c,v)=>inquirir(c,v,'SINDICADO',nomeH(c.sdo),'ciente dos fatos e do prazo de 3 (três) dias úteis para defesa prévia,'),(c,v)=>respondido(v)||ordemInq(c,v,3)||antecInq(c,v)],
@@ -1258,6 +1264,7 @@ const PECAS=[
 ['certidao','8. Documentos avulsos','Certidão',['abertura'],[['texto','Certifico que… (complete a frase)','area','']],c=>titulo('CERTIDÃO',c)+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, certifico que ${esc(c.v.v.texto.replace(/[\s.;,]+$/,''))}, do que, para constar, lavrei a presente certidão.`)+doSind(c)],
 ['oficio_avulso','8. Documentos avulsos','Ofício',['abertura'],[['para','Destinatário (cargo, nome e OM)','text',''],['assunto','Assunto','text',''],['corpo','Texto do ofício','rich','']],(c,v)=>`<p>Ofício nº ${c.num}-Sind/${esc(c.om.sigla)}<br>EB: ${esc(c.s.nup)}</p><p class="d">${esc(localOm(c.om))}, ${simples(c.d)}.</p><p class="s6"><b>Do</b> ${nomeH(c.sdt)}</p><p class="s6"><b>Ao</b> ${esc(v.para)}</p><p><b>Assunto:</b> ${esc(v.assunto)}</p><br>${psR(v.corpo)}${doSind(c)}`],
 ['diex_avulso','8. Documentos avulsos','DIEx',['abertura'],[['para','Destinatário (cargo, nome e OM)','text',''],['assunto','Assunto','text',''],['corpo','Texto do DIEx','rich','']],(c,v)=>diex(c,esc(v.para),esc(v.assunto),psR(v.corpo))],
+['not_ofendido','8. Documentos avulsos','DIEx: notificação do ofendido',['abertura'],[['pessoa','Ofendido','pessoa'],...CAMPOS_AUD],(c,v)=>diex(c,srH(pes(v.pessoa)),'notificação para inquirição',par(`Venho, por meio deste, notificar Vossa Senhoria de que está marcada para o dia ${ext(v.quando)}, às ${v.hora} horas${noLocal(v)}, a fim de prestar declarações na sindicância instaurada pela ${portariaRef(c)}.`),aoA(pes(v.pessoa)))],
 ];
 const def=id=>PECAS.find(p=>p[0]==id);
 
@@ -1288,7 +1295,7 @@ const numeraItens=h=>{const A='<p style="text-indent:50px">',q=h.split(A).length
 const folha=(s,p)=>{if(p.htmlEd)return p.htmlEd;const h=topo(s)+def(p.id)[5](contexto(s,p),p.v);return ['despacho','portaria'].includes(p.id)?h:numeraItens(h)};
 const cumpre=(s,r)=>!!achar(s,r)||(oculta(s,r)&&def(r)[3].every(x=>cumpre(s,x)));
 const faltam=(s,id)=>def(id)[3].filter(r=>!cumpre(s,r)).map(r=>def(r)[2]);
-const AVULSAS=['juntada_extra','certidao','oficio_avulso','diex_avulso'];
+const AVULSAS=['juntada_extra','certidao','oficio_avulso','diex_avulso','not_ofendido'];
 const ordenaPecas=s=>{const ix=id=>PECAS.findIndex(p=>p[0]==id);s.pecas.sort((a,b)=>ix(a.id)-ix(b.id));const po=s.pecas.findIndex(p=>p.id=='portaria'),j=s.pecas.findIndex(p=>p.id=='juntada');if(po>=0&&j>=0){const [x]=s.pecas.splice(po,1);s.pecas.splice(j+(po<j?0:1),0,x)}const an=s.pecas.filter(p=>p.id=='anexo').sort((a,b)=>a.k-b.k);if(an.length){s.pecas=s.pecas.filter(p=>p.id!='anexo');const q=s.pecas.findIndex(p=>p.id=='portaria');s.pecas.splice(q<0?s.pecas.length:q+1,0,...an)}const EXT=AVULSAS,ex=s.pecas.filter(p=>EXT.includes(p.id)).sort((a,b)=>(a.data>b.data)-(a.data<b.data)||a.uid-b.uid);if(ex.length){s.pecas=s.pecas.filter(p=>!EXT.includes(p.id));for(const e of ex){let k=-1;s.pecas.forEach((p,i)=>{if(p.data<=e.data)k=i});if(k<0)k=Math.max(0,s.pecas.findIndex(p=>p.id=='juntada'));s.pecas.splice(k+1,0,e)}}};
 function objetoDaPortaria(h){const t=txtPlano(h||'').replace(/\s+/g,' ').trim();const m=t.match(/(?:a fim de|com o objetivo de|para)\s+(averiguar|apurar)\s+(.+?)\s*,\s*delegando/i);if(!m)return '';const o=(m[1]+' '+m[2]).trim().replace(/[.;]+$/,'');return o.charAt(0).toUpperCase()+o.slice(1)+'.'}
 function objetoPadrao(s){const sds=(s.sdos||[]).map(pes).filter(Boolean),art=p=>['Sra','Srta','Dra','Profª'].includes(p.posto)?'a':'o';
@@ -1354,7 +1361,7 @@ function prazos(s){const l=[];const r=achar(s,'remessa'),multi=sdosDe(s).length>
  return `<div class="datas">${l.map(x=>`<div class="${x.d?(x.d<h?'venc':x.d.getTime()==prox?'prox':''):''}"><small>${x.t}</small>${x.v}</div>`).join('')}</div>`}
 let rolarPara=null;
 const MAIS_TIPO={juntada:['juntada_extra','Nova juntada'],cert_defesa:['certidao','Nova certidão genérica'],cert_alegacoes:['certidao','Nova certidão genérica']};
-const AUTO_PECAS=['capa','portaria','juntada','anexo'],SEM_MAIS=['capa','abertura','juntada','portaria','anexo'],EXTRAS=['juntada_extra','certidao','oficio_avulso','diex_avulso','desp_complementar'];
+const AUTO_PECAS=['capa','portaria','juntada','anexo'],SEM_MAIS=['capa','abertura','juntada','portaria','anexo'],EXTRAS=['juntada_extra','certidao','oficio_avulso','diex_avulso','not_ofendido','desp_complementar'];
 const proxPeca=s=>PECAS.find(p=>!oculta(s,p[0])&&!AUTO_PECAS.includes(p[0])&&!EXTRAS.includes(p[0])&&!achar(s,p[0])&&!faltam(s,p[0]).length);
 const dm=d=>d?d.slice(8,10)+'/'+d.slice(5,7):'';
 const dataSug=s=>{const l=(s.pecas||[]).map(x=>x.data).filter(Boolean).sort().pop();try{return l?iso(uteis(D(l),1)):iso(new Date())}catch(e){return ''}};
@@ -1375,7 +1382,7 @@ function abrirModalPeca(id,ed){if(!atual)return;sel_=id;pecaEd=ed||null;const d=
  if(ed){const f=m.querySelector('form');const set=(n,v)=>{const el=f.elements[n];if(el&&v!=null)el.value=v};set('data',ed.data);set('sdo',ed.v.sdo);for(const c of d[4]){if(c[2]=='tsel')f.querySelectorAll('input[name="'+c[0]+'"]').forEach(x=>{x.checked=(ed.v[c[0]]||[]).map(String).includes(x.value)});else if(c[2]!='rich')set(c[0],ed.v[c[0]])}}
  if(d[4].some(c=>c[2]=='anexos'))renderAnxPeca();
  for(const c of d[4])if(c[2]=='rich'){edAtivo='p'+c[0];const h=document.getElementById('n_p'+c[0]);if(ed&&h)h.innerHTML=rasc['p'+c[0]];montaEditor('p'+c[0])}
- if(!ed){const f=m.querySelector('form'),de=f.elements['data'];if(de&&!de.value)de.value=dataSug(atual);const se=f.elements['sdo'];if(se){const usados=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.sdo));const q=sdosDe(atual).find(x=>!usados.includes(String(x)));if(q!=null)se.value=String(q)}}
+ if(!ed){const f=m.querySelector('form'),de=f.elements['data'];if(de&&!de.value)de.value=dataSug(atual);const pt=f.elements['pessoa'];if(pt&&id=='not_testemunha'){const us=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.pessoa)),q=tstPend(atual).find(x=>!us.includes(x))||(atual.tst||[]).map(String).find(x=>!us.includes(x));if(q!=null)pt.value=q}const se=f.elements['sdo'];if(se){const usados=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.sdo));const q=sdosDe(atual).find(x=>!usados.includes(String(x)));if(q!=null)se.value=String(q)}}
  (m.querySelector('input,textarea,select,.ed-t'))?.focus()}
 function fechaModalPeca(){const m=document.getElementById('modal-peca');if(m)m.innerHTML='';pecaEd=null}
 const ABRE=['capa','abertura','portaria','juntada','anexo'];
@@ -1470,7 +1477,7 @@ function excluirPeca(){const i=atual.pecas.indexOf(peca);if(i<0)return;if(peca.i
 const fasesAb=new Set();
 function togFase(b){const f=b.dataset.fase,e=b.closest('.fase').nextElementSibling,ab=!e.classList.contains('recol');ab?(fasesAb.delete(f),e.classList.add('recol')):(fasesAb.add(f),e.classList.remove('recol'));b.setAttribute('aria-expanded',String(!ab))}
 function abrirNovoAvulso(){if(!atual)return;let m=document.getElementById('modal-peca');if(!m){m=document.createElement('div');m.id='modal-peca';document.body.append(m)}
- const f=faltam(atual,'certidao'),ops=[['oficio_avulso','Ofício','Expediente com número próprio, para órgão ou pessoa fora do processo.'],['diex_avulso','DIEx','Documento interno de comunicação, numerado.'],['juntada_extra','Juntada','Termo de juntada de novos documentos aos autos.'],['certidao','Certidão','Registra um fato nos autos.']];
+ const f=faltam(atual,'certidao'),ops=[['oficio_avulso','Ofício','Expediente com número próprio, para órgão ou pessoa fora do processo.'],['diex_avulso','DIEx','Documento interno de comunicação, numerado.'],['not_ofendido','DIEx: notificação do ofendido','Notifica o ofendido ou denunciante para prestar declarações.'],['juntada_extra','Juntada','Termo de juntada de novos documentos aos autos.'],['certidao','Certidão','Registra um fato nos autos.']];
  m.innerHTML=`<div class="fundo av-f" onclick="if(event.target===this)fechaModalPeca()"><div class="caixa" role="dialog" aria-modal="true" aria-label="Novo documento avulso"><div class="topo av-h"><h2>Novo documento avulso</h2><button type="button" class="btn-x" aria-label="Fechar" data-tip="Fechar" onclick="fechaModalPeca()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><p class="aviso av-p">Escolha o tipo. Depois de gerado, o documento entra no fluxo pela data dele.</p>${f.length?`<p class="aviso">Gere antes: ${esc(f.join(', '))}.</p>`:`<div class="av-ops">${ops.map(o=>`<button type="button" class="av-op" onclick="fechaModalPeca();abrirModalPeca('${o[0]}')"><b>${o[1]}</b><span>${o[2]}</span></button>`).join('')}</div>`}</div></div>`;m.querySelector('.av-op,.btn-x')?.focus()}
 function setAba(a){aba=a;try{localStorage.setItem('sindi_aba',a)}catch(e){}ver()}
 function abasHtml(){return tela=='Peças da sindicância'?`<div class="abas" role="tablist" aria-label="Modo de trabalho"><button type="button" role="tab" class="${aba!='mesa'?'on':''}" aria-selected="${aba!='mesa'}" onclick="setAba('pecas')">Autos</button><button type="button" role="tab" class="${aba=='mesa'?'on':''}" aria-selected="${aba=='mesa'}" onclick="setAba('mesa')">Mesa de autos</button></div>`:''}
@@ -1627,7 +1634,7 @@ async function montarPdf(htmls,rodape,titulo,ids=[],opts={}){
       cel[k].forEach((l,j)=>escreve(l,'left',x+4,cw-8,y-3-(j+1)*LH+3.5))});y-=alt}
     y-=8;continue}
    const aft=x=>x.pa!=null?x.pa:(x.s6?6:ESP),z=b.sz||TAM,lh=z*(b.lh||1.15),ind=b.ind?REC:0,li=b.li||0,ls=quebrar(b.r,LW-li,ind,z);
-   const eCi=b.ci||(b.al=='center'&&b.r.length&&/^Sindicad[oe]$|^Sindicante$/.test(String(b.r[b.r.length-1].t||'').trim()));
+   const eCi=b.ci||(b.al=='center'&&b.r.length&&/^Sindicad[oe]$|^Sindicante$|^Testemunha$/.test(String(b.r[b.r.length-1].t||'').trim()));
    if(eCi){if(y-(ls.length*lh)<MB)nova();if(!rop.length)y-=LH*3}
    let nk=0,unit=0;
    if(bi==ft-1&&ft<bl.length&&b.k=='p'){nk=Math.min(2,ls.length);const tH=bl.slice(ft).reduce((a,x)=>a+(x.k=='esp'?LH:x.k=='p'?(()=>{const zz=x.sz||TAM;return quebrar(x.r,LW,x.ind?REC:0,zz).length*zz*(x.lh||1.15)+aft(x)})():0),0);unit=nk*lh+aft(b)+tH}
