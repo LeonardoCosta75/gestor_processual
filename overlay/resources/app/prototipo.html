@@ -667,6 +667,24 @@ Confira a vigência e as normas internas atualizadas de saúde, perícias e pess
 db.temas=Array.isArray(db.temas)?db.temas:[];
 if(!db.temaSemeado){if(!db.temas.some(t=>t.id==1))db.temas.unshift(JSON.parse(JSON.stringify(TEMA_ACID)));db.temaSemeado=true}
 db.temas.forEach(t=>{if(t.sistema&&t.perg&&!t.perg.denunciante)t.perg.denunciante=TEMA_ACID.perg.denunciante;if(t.sistema&&t.id==1&&t.fund===undefined)t.fund=TEMA_ACID.fund});
+const NORMAS_PAD=[
+['Sindicâncias e apuração','Instruções Gerais para a Elaboração de Sindicância no Âmbito do EB (EB10-IG-09.001)','Portaria nº 107, de 13 de fevereiro de 2012','Regula os procedimentos para a realização de sindicância no Exército Brasileiro.','http://www.sgex.eb.mil.br/sg8/002_instrucoes_gerais_reguladoras/01_gerais/port_n_107_cmdo_eb_13fev2012.html'],
+['Sindicâncias e apuração','Alteração das Instruções Gerais para a Elaboração de Sindicância (EB10-IG-09.001)','Portaria nº 1.027, de 17 de agosto de 2017','Altera dispositivos das Instruções Gerais aprovadas pela Portaria nº 107/2012.','http://www.sgex.eb.mil.br/sg8/002_instrucoes_gerais_reguladoras/01_gerais/port_n_1027_cmdo_eb_17ago2017.html'],
+['Sindicâncias e apuração','Normas para a Apuração de Irregularidades Administrativas (EB10-N-13.007)','Portaria nº 1.324, de 4 de outubro de 2017','Normas para a apuração de irregularidades administrativas no âmbito do Exército.','https://dap.eb.mil.br/pdf/reserva/port13242017.pdf'],
+['Sindicâncias e apuração','Regulamento Disciplinar do Exército (R-4)','Decreto nº 4.346, de 26 de agosto de 2002','Aprova o Regulamento Disciplinar do Exército.','https://www.planalto.gov.br/ccivil_03/decreto/2002/d4346.htm'],
+['Sindicâncias e apuração','Código Penal Militar','Decreto-Lei nº 1.001, de 21 de outubro de 1969','Referência para os indícios de crime militar apontados no relatório.','https://www.planalto.gov.br/ccivil_03/decreto-lei/del1001.htm'],
+['Sindicâncias e apuração','Estatuto dos Militares','Lei nº 6.880, de 9 de dezembro de 1980','Dispõe sobre o Estatuto dos Militares.','https://www.planalto.gov.br/ccivil_03/leis/l6880.htm'],
+['Acidente em serviço','Instruções Reguladoras sobre Perícias Médicas e Acidentes em Serviço no Exército (EB30-IR-20.016)','Portaria DGP/C Ex nº 461, de 20 de setembro de 2023','Regula acidente em serviço, documentos sanitários de origem e nexo causal. Texto da portaria.','http://www.sgex.eb.mil.br/sg8/002_instrucoes_gerais_reguladoras/02_reguladoras/04_departamento-geral_do_pessoal/port_n_461_dgp_20set2023.html'],
+['Acidente em serviço','Instruções Reguladoras sobre Perícias Médicas e Acidentes em Serviço (EB30-IR-20.016) - publicação completa','Portaria DGP/C Ex nº 461, de 20 de setembro de 2023','Cópia da publicação no Internet Archive.','https://archive.org/details/eb-30-ir-20.016-irpmasex-pericias-medicas-acidentes-servico-1ed-2023-port-461-dgp-2023_202505'],
+['Acidente em serviço','Normas para a Avaliação do Estado de Saúde dos Militares do EB (EB30-N-20.001)','Portaria nº 324-DGP, de 23 de dezembro de 2019','Normas de avaliação do estado de saúde dos militares.','https://bdex.eb.mil.br/jspui/bitstream/123456789/11691/1/Port_324-DGP_N_Avl_Sau_Mil_EB.pdf'],
+['Acidente em serviço','Estatuto dos Militares','Lei nº 6.880, de 9 de dezembro de 1980','Base legal para os direitos decorrentes de acidente em serviço.','https://www.planalto.gov.br/ccivil_03/leis/l6880.htm'],
+['Atividade física e saúde','Diretriz para a Avaliação Física do Exército Brasileiro (EB20-D-03.053)','Portaria EME/C Ex nº 850, de 31 de agosto de 2022','Diretriz da avaliação física e do TFM no Exército.','https://bdex.eb.mil.br/jspui/bitstream/123456789/11692/1/Port_850-EME_Dtz_Avl_Fis_EB.pdf'],
+['Atividade física e saúde','Normas para a Avaliação do Estado de Saúde dos Militares do EB (EB30-N-20.001)','Portaria nº 324-DGP, de 23 de dezembro de 2019','Avaliação de saúde e controle de risco para a atividade física.','https://bdex.eb.mil.br/jspui/bitstream/123456789/11691/1/Port_324-DGP_N_Avl_Sau_Mil_EB.pdf'],
+['Atividade física e saúde','Instruções Reguladoras sobre Perícias Médicas e Acidentes em Serviço (EB30-IR-20.016)','Portaria DGP/C Ex nº 461, de 20 de setembro de 2023','Perícias médicas e acidentes em serviço, inclusive durante o treinamento físico.','http://www.sgex.eb.mil.br/sg8/002_instrucoes_gerais_reguladoras/02_reguladoras/04_departamento-geral_do_pessoal/port_n_461_dgp_20set2023.html']
+];
+const NORMAS_TOP=['Sindicâncias e apuração','Acidente em serviço','Atividade física e saúde'];
+db.normas=Array.isArray(db.normas)?db.normas:[];
+if(!db.normasSemeado){NORMAS_PAD.forEach((n,i)=>db.normas.push({id:i+1,topico:n[0],titulo:n[1],ref:n[2],ementa:n[3],url:n[4],obs:'',sistema:true}));db.normasSemeado=true}
 const temaDe=s=>s&&s.tema?db.temas.find(t=>String(t.id)==String(s.tema)):null;
 const nomeCurto=p=>p?((p.posto||'')+' '+((p.guerra||p.nome||'')+'').toUpperCase()).trim():'';
 const pergTemaT=(t,s,papel)=>{if(!t||!t.perg)return '';const tx=t.perg[papel]||(papel=='denunciante'?t.perg.ofendido:'');if(!tx)return '';const sd=pes((s.sdos||[])[0]||s.sdo);return linhas(tx).map(l=>l.replace(/\{sindicado\}/g,sd?nomeCurto(sd):'o militar')).join('\n')};
@@ -681,7 +699,7 @@ db.pes.forEach(p=>{if(p.habs)return;if(p.habil!==undefined){p.habs=p.habil?[p.ha
 db.sind.forEach(s=>s.pecas||=[]);
 db.pes.forEach(p=>p.tipo||='militar');
 const ROT={'Sindicâncias':'Processos','Peças da sindicância':'Sindicâncias'},rot=f=>ROT[f]||f;
-const MENU=[['Sindicâncias',['Portarias','Peças da sindicância','IPM','Processo Administrativo']],['Ferramentas',['Cronograma','Calculadora de Prazos']],['Administração',['OM','Partes no Processo','Temas']]];
+const MENU=[['Sindicâncias',['Portarias','Peças da sindicância','IPM','Processo Administrativo']],['Ferramentas',['Cronograma','Calculadora de Prazos']],['Administração',['OM','Partes no Processo','Temas','Normas']]];
 const fechados=new Set();let modal=null,aviso='',menuAberto=false;
 function ir(t){menuAberto=false;if(editando&&t=='Portarias'){editando=null;envMode=false;rasc=RASC0();tocados.clear();tentou=false}if(t=='Exemplo preenchido')return exemplo();if(t!=tela||atual)empilha();tela=t;atual=peca=sel_=modal=null;ver()}
 const pai=n=>{const rail=document.body.classList.contains('recolhido')&&innerWidth>700,outros=MENU.map(m=>m[0]).filter(g=>g!=n);
@@ -698,6 +716,7 @@ const ICONES={'Cronograma':'<circle cx="6" cy="6" r="2.5"/><circle cx="18" cy="1
 'Processo Administrativo':'<path d="M4 20V8l8-5 8 5v12z"/><path d="M9 20v-6h6v6M9 10h6"/>',
 'OM':'<path d="M12 3l8 3v6c0 4.5-3.2 7.8-8 9-4.8-1.2-8-4.5-8-9V6z"/><path d="M12 8v6M9 11h6"/>',
 'Partes no Processo':'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><circle cx="17.5" cy="9" r="2.5"/><path d="M18 14.2c2.2.4 3.5 2.3 3.5 5.3"/>',
+'Normas':'<path d="M12 3v18M6 21h12M5 7h14M5 7l-3 7a3.5 3.5 0 0 0 6 0zM19 7l-3 7a3.5 3.5 0 0 0 6 0z"/>',
 'Temas':'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20v-5M9 8h7M9 12h5"/>',
 'Calculadora de Prazos':'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/>',
 'tema':'<circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 0 0 18z" fill="currentColor"/>'};
@@ -724,7 +743,7 @@ function voltar(){if(modal&&modal.de=='ver'&&modal.id)abrirModal(modal.t,'ver',m
 function fechar(){modal=null;destino=null;papelNovo=null;ver()}
 const selo=p=>`<span class="posto ${p.tipo=='civil'?'civil':''}">${esc(p.posto)}</span>`;
 const timbre=o=>`<div class="timbre"><img src="${BRASAO}" alt="">${[...FIXAS,...o.cab].map(esc).join('<br>')}</div>`;
-const IB={ver:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',form:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',excluir:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/>'};
+const IB={ver:'<path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',link:'<path d="M14 3h7v7M21 3l-9 9M19 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>',form:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',clonar:'<rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/>',excluir:'<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14M10 10v7M14 10v7"/>'};
 const ibtn=(t,modo,id,dica,cl='')=>`<button type="button" class="ib ib-${modo} ${cl}" data-tip="${dica}" aria-label="${dica}" onclick="abrirModal('${t}','${modo}',${id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB[modo]}</svg></button>`;
 const botoes=(t,id)=>ibtn(t,'ver',id,'Visualizar')+ibtn(t,'form',id,'Editar')+ibtn(t,'excluir',id,'Excluir','ruim');
 let filtro='todos',busca='';
@@ -974,6 +993,7 @@ function ver(){
  const crud=Object.keys(CRUD).find(k=>CRUD[k].tela==tela);
  if(crud)h=telaCrud(crud);
  else if(tela=='Temas')h=telaTemas();
+ else if(tela=='Normas')h=telaNormas();
  else if(tela=='Cronograma')h=telaCron();
  else if(tela=='Calculadora de Prazos')h=`<div class="topo"><div><h1>Calculadora de Prazos</h1><p>Escolha a data inicial e veja a contagem no calendário</p></div>${BV2()}</div><div class="pgp fill" id="calc"><div class="pgp-h"><label class="seg-t" for="c_base">Recebimento, inquirição ou notificação</label><input id="c_base" name="base" type="date" value="${base}" aria-describedby="calc-d"><button type="button" class="sec" onclick="hojeCalc()">Hoje</button><span class="tag-n" id="calc-n" aria-live="polite"></span><small class="aviso calc-dica" id="calc-d">A contagem começa no primeiro dia útil seguinte à data informada.</small></div><div id="res"></div></div>`;
  else if(tela=='IPM'||tela=='Processo Administrativo')h=telaEmBreve(tela);
@@ -1289,7 +1309,7 @@ const TPAP=[['testemunha','Testemunha'],['ofendido','Ofendido'],['denunciante','
 const usoTema=t=>db.sind.filter(x=>String(x.tema)==String(t.id)).length;
 function telaTemas(){const l=db.temas;
  return `<div class="topo"><div><h1>Temas</h1><p>Roteiros de apuração: objeto, perguntas, documentos e quesitos que preenchem as peças da sindicância.</p></div><div class="acoes-t">${BV2()}<button type="button" class="arq" data-tip="Novo tema" aria-label="Novo tema" onclick="abrirTema()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>${aviso?`<p class="bom">${esc(aviso)}</p>`:''}
- <div class="pgp fill"><div class="pgp-b"><div class="rola"><table><thead><tr><th>Tema</th><th>Perguntas</th><th>Em uso</th><th></th></tr></thead><tbody>${l.map(t=>{const n=Object.values(t.perg||{}).reduce((a,x)=>a+linhas(x).length,0),u=usoTema(t);return `<tr><td><b>${esc(t.nome)}</b>${t.desc?`<br><small class="aviso">${esc(t.desc)}</small>`:''}</td><td>${n}</td><td>${u?u+(u==1?' sindicância':' sindicâncias'):'<span class="aviso">—</span>'}</td><td class="acoes"><button type="button" class="ib ib-form" data-tip="Editar" aria-label="Editar tema" onclick="abrirTema(${t.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.form}</svg></button><button type="button" class="ib ib-excluir ruim" data-tip="Excluir" aria-label="Excluir tema" onclick="excluirTema(${t.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.excluir}</svg></button></td></tr>`}).join('')||'<tr><td colspan="4">Nenhum tema. Use o botão + para criar o primeiro.</td></tr>'}</tbody></table></div></div></div>`}
+ <div class="pgp fill"><div class="pgp-b"><div class="rola"><table><thead><tr><th>Tema</th><th>Perguntas</th><th>Em uso</th><th></th></tr></thead><tbody>${l.map(t=>{const n=Object.values(t.perg||{}).reduce((a,x)=>a+linhas(x).length,0),u=usoTema(t);return `<tr><td><b>${esc(t.nome)}</b>${t.desc?`<br><small class="aviso">${esc(t.desc)}</small>`:''}</td><td>${n}</td><td>${u?u+(u==1?' sindicância':' sindicâncias'):'<span class="aviso">—</span>'}</td><td class="acoes"><button type="button" class="ib ib-form" data-tip="Editar" aria-label="Editar tema" onclick="abrirTema(${t.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.form}</svg></button><button type="button" class="ib ib-form" data-tip="Clonar" aria-label="Clonar tema" onclick="clonarTema(${t.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.clonar}</svg></button><button type="button" class="ib ib-excluir ruim" data-tip="Excluir" aria-label="Excluir tema" onclick="excluirTema(${t.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.excluir}</svg></button></td></tr>`}).join('')||'<tr><td colspan="4">Nenhum tema. Use o botão + para criar o primeiro.</td></tr>'}</tbody></table></div></div></div>`}
 let temaEd=null;
 const taT=(n,r,v,dica,rows)=>`<label for="tm_${n}">${r}</label><textarea id="tm_${n}" name="${n}" rows="${rows||8}">${esc(v||'')}</textarea>${dica?`<small class="dica">${dica}</small>`:''}`;
 function abaTema(i){const m=document.getElementById('modal-peca');if(!m)return;m.querySelectorAll('.aba').forEach((b,k)=>{b.classList.toggle('on',k==i);b.setAttribute('aria-selected',String(k==i))});m.querySelectorAll('.grupo').forEach((g,k)=>g.classList.toggle('on',k==i))}
@@ -1312,6 +1332,31 @@ function salvarTema(f){const g=n=>f.elements[n].value.trim(),nome=g('nome');if(!
 function excluirTema(id){const t=db.temas.find(x=>x.id==id);if(!t)return;
  if(usoTema(t)){aviso=`O tema “${t.nome}” está em uso em ${usoTema(t)} sindicância(s) e não pode ser excluído.`;ver();return}
  confirmaDlg('Excluir este tema?',esc(t.nome)+' será removido. Essa ação não pode ser desfeita.','Excluir tema',()=>{db.temas.splice(db.temas.indexOf(t),1);gravar();aviso='Tema excluído.';ver()})}
+
+function clonarTema(id){const o=db.temas.find(x=>x.id==id);if(!o)return;
+ let nome=o.nome+' (cópia)',k=2;while(db.temas.some(x=>x.nome.trim().toLowerCase()==nome.toLowerCase()))nome=o.nome+' (cópia '+(k++)+')';
+ const c=JSON.parse(JSON.stringify(o));delete c.sistema;c.id=novoId(db.temas);c.nome=nome;db.temas.push(c);gravar();ver();abrirTema(c.id)}
+let normaAba=0,normaEd=null;
+function telaNormas(){const tp=NORMAS_TOP[normaAba]||NORMAS_TOP[0],l=db.normas.filter(n=>n.topico==tp);
+ return `<div class="topo"><div><h1>Normas</h1><p>Normas do Exército e da legislação que regem sindicâncias, acidentes em serviço e atividade física e saúde. Os links abrem a fonte oficial em nova aba.</p></div><div class="acoes-t">${BV2()}<button type="button" class="arq" data-tip="Nova norma" aria-label="Nova norma" onclick="abrirNorma()"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div></div>${aviso?`<p class="bom">${esc(aviso)}</p>`:''}
+ <div class="abas" role="tablist" aria-label="Tópicos">${NORMAS_TOP.map((n,k)=>`<button type="button" role="tab" class="aba${k==normaAba?' on':''}" aria-selected="${k==normaAba}" onclick="normaAba=${k};ver()">${esc(n)} (${db.normas.filter(x=>x.topico==n).length})</button>`).join('')}</div>
+ <div class="pgp fill"><div class="pgp-b"><div class="rola"><table><thead><tr><th>Norma</th><th>Referência</th><th></th></tr></thead><tbody>${l.map(n=>`<tr><td><b>${esc(n.titulo)}</b>${n.ementa?`<br><small class="aviso">${esc(n.ementa)}</small>`:''}${n.obs?`<br><small>${esc(n.obs)}</small>`:''}</td><td>${esc(n.ref)}</td><td class="acoes"><a class="ib ib-ver" data-tip="Abrir norma" aria-label="Abrir norma" href="${esc(n.url)}" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.link}</svg></a><button type="button" class="ib ib-form" data-tip="Editar" aria-label="Editar norma" onclick="abrirNorma(${n.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.form}</svg></button><button type="button" class="ib ib-excluir ruim" data-tip="Excluir" aria-label="Excluir norma" onclick="excluirNorma(${n.id})"><svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IB.excluir}</svg></button></td></tr>`).join('')||'<tr><td colspan="3">Nenhuma norma neste tópico. Use o botão + para cadastrar.</td></tr>'}</tbody></table></div></div></div>`}
+function abrirNorma(id){let m=document.getElementById('modal-peca');if(!m){m=document.createElement('div');m.id='modal-peca';document.body.append(m)}
+ const n=id?db.normas.find(x=>x.id==id):null;normaEd=n||null;const top=(n&&n.topico)||NORMAS_TOP[normaAba]||NORMAS_TOP[0];
+ m.innerHTML=`<div class="fundo fp"><div class="caixa larga port" role="dialog" aria-modal="true" aria-label="${n?'Editar norma':'Nova norma'}"><div class="topo" style="display:flex;justify-content:space-between;align-items:center"><h2 style="margin:0">${n?'Editar norma':'Nova norma'}</h2><button type="button" class="btn-x" aria-label="Fechar" data-tip="Fechar" onclick="fechaModalPeca()"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="3.6" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+ <form class="pform" data-acao="norma" novalidate><div class="port-corpo"><div class="nova-col" style="max-width:820px"><section class="grupo on">
+ <label for="nm_top">Tópico</label><select id="nm_top" name="topico">${NORMAS_TOP.map(x=>`<option${x==top?' selected':''}>${esc(x)}</option>`).join('')}</select>
+ ${campo('titulo','Título da norma',(n&&n.titulo)||'')}${campo('ref','Número e data (ex.: Portaria nº 107, de 13 de fevereiro de 2012)',(n&&n.ref)||'')}${taT('ementa','Resumo (opcional)',n&&n.ementa,'',3)}${campo('url','Link da norma (https://…)',(n&&n.url)||'','url')}${taT('obs','Observações (opcional)',n&&n.obs,'Ex.: artigos mais usados, vigência, conferência feita.',3)}
+ </section></div></div><footer class="port-rodape"><p class="erro"></p><div class="acoes-rod"><button type="button" class="sec" onclick="fechaModalPeca()">Cancelar</button><button type="button" data-ok>Salvar</button></div></footer></form></div></div>`;
+ ajustaPort();if(!n)m.querySelector('[name=titulo]').focus()}
+function salvarNorma(f){const g=x=>f.elements[x].value.trim(),titulo=g('titulo'),url=g('url');
+ if(!titulo)return erro(f,'Informe o título da norma.');if(!g('ref'))return erro(f,'Informe o número e a data da norma.');
+ if(!/^https?:\/\/[^\s]+\.[^\s]+$/i.test(url))return erro(f,'Informe um link válido, começando com http:// ou https://.');
+ const o={topico:g('topico'),titulo,ref:g('ref'),ementa:g('ementa'),url,obs:g('obs')};
+ if(normaEd)Object.assign(normaEd,o);else db.normas.push({id:novoId(db.normas),...o});
+ normaAba=Math.max(0,NORMAS_TOP.indexOf(o.topico));gravar();fechaModalPeca();aviso='Norma salva.';ver()}
+function excluirNorma(id){const n=db.normas.find(x=>x.id==id);if(!n)return;
+ confirmaDlg('Excluir esta norma?',esc(n.titulo)+' será removida da lista. Essa ação não pode ser desfeita.','Excluir norma',()=>{db.normas.splice(db.normas.indexOf(n),1);gravar();aviso='Norma excluída.';ver()})}
 function dicaTema(id){const tm=temaDe(atual);if(!tm)return '';const li=x=>linhas(x).map(l=>`<li>${esc(l)}</li>`).join('');
  
  const bl=[];if(['despacho','relatorio','desp_complementar'].includes(id)&&tm.dilig)bl.push(['Diligências sugeridas',li(tm.dilig)]);
@@ -1715,7 +1760,7 @@ const numDesp=(s,p)=>p.seq||0,numRot=p=>{const n=p.num||p.seq;return n?' nº '+(
 const paginasW=()=>[...document.querySelectorAll('#folhas .pagina-w')];
 function marcaAtual(uid,rolar){
  const novo=atual.pecas.find(p=>String(p.uid)==String(uid));if(!novo)return;peca=novo;let alvo=null;
- paginasW().forEach(w=>{const on=w.dataset.uid==uid,a=w.querySelector('.folha-p');w.classList.toggle('atual',on);if(on){alvo=w;a.id='folha'}else a.removeAttribute('id')});
+ paginasW().forEach(w=>{const on=w.dataset.uid==uid,a=w.querySelector('.folha-p');w.classList.toggle('atual',on);if(on){alvo=w;if(a)a.id='folha'}else if(a)a.removeAttribute('id')});
  const ord=atual.pecas.filter(x=>x.id!='anexo'),bs=peca.id=='anexo'?(atual.pecas.find(x=>x.id=='portaria')||peca):peca,i=ord.indexOf(bs),inf=$('#pg-info');if(inf)inf.textContent=`${def(bs.id)[2]}${numRot(bs)}, peça ${i+1} de ${ord.length}`;
  document.querySelectorAll('.passo').forEach(b=>{const on=b.dataset.id==bs.id;b.classList.toggle('on',on);if(on){b.setAttribute('aria-current','true');seguePasso(b,rolar)}else b.removeAttribute('aria-current')});
  const a=$('#pg-ant'),g=$('#pg-seg');if(a)a.disabled=i<=0;if(g)g.disabled=i>=ord.length-1;
@@ -2004,7 +2049,7 @@ const mascaraNup=v=>{const d=v.replace(/\D/g,'').slice(0,17),sep={5:'.',11:'/',1
 document.addEventListener('input',e=>{const i=e.target;if(i.name!='nup')return;
  const antes=i.value.slice(0,i.selectionStart).replace(/\D/g,'').length;i.value=mascaraNup(i.value);
  let p=0,n=0;while(p<i.value.length&&n<antes){if(/\d/.test(i.value[p]))n++;p++}i.setSelectionRange(p,p)});
-const ACOES={salvarOm,salvarP,abrir,gerar,env:salvarEnv,tema:salvarTema};
+const ACOES={salvarOm,salvarP,abrir,gerar,env:salvarEnv,tema:salvarTema,norma:salvarNorma};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ok]');if(b)ACOES[b.form.dataset.acao](b.form)});
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&modal)fechar()});
 document.addEventListener('submit',e=>e.preventDefault());
