@@ -37,10 +37,10 @@ rep("function addAnexosPeca(inp){for(const f of inp.files)pAnx.push({orig:f.name
 a = '<p class=\\"c\\"><small>(Documento a ser juntado nesta posição)</small></p>`}]'
 a = '<br><p class="c"><small>(Documento a ser juntado nesta posição)</small></p>`}]'
 rep(a, '${a.arq?\'\':\'<br><p class="c"><small>(Documento a ser juntado nesta posição)</small></p>\'}`}]')
-rep("for(let k=f[0];k<f[1];k++){const a=document.createElement('article');a.className='folha-p pg-svg';",
-    "const an=ord[n].id=='anexo'?(s.anexos||[])[ord[n].k]:null,com=!!(an&&an.arq);for(let k=f[0];k<(com?f[0]:f[1]);k++){const a=document.createElement('article');a.className='folha-p pg-svg';")
+rep("const ocu=anxPecaOculta(s,ord[n],ocS);for(let k=f[0];k<(ocu?f[0]:f[1]);k++){const a=document.createElement('article');a.className='folha-p pg-svg';",
+    "const ocu=anxPecaOculta(s,ord[n],ocS),an=ord[n].id=='anexo'?(s.anexos||[])[ord[n].k]:null,com=!!(an&&an.arq)&&!ocu;for(let k=f[0];k<(com||ocu?f[0]:f[1]);k++){const a=document.createElement('article');a.className='folha-p pg-svg';")
 rep("a.innerHTML=paginaSvg(L.rec[k],L.AW,L.AH);w.append(a)}});",
-    "a.innerHTML=paginaSvg(L.rec[k],L.AW,L.AH);w.append(a)}\n  if(com)paginasAnexo(w,an,ord[n].uid,seq);((ord[n].v&&ord[n].v.anexos)||[]).filter(x=>x&&x.arq).forEach(x=>paginasAnexo(w,x,ord[n].uid,seq))});")
+    "a.innerHTML=paginaSvg(L.rec[k],L.AW,L.AH);w.append(a)}\n  if(com)paginasAnexo(w,an,ord[n].uid,seq);((ord[n].v&&ord[n].v.anexos)||[]).filter(x=>x&&x.arq&&!ocS.has(x)).forEach(x=>paginasAnexo(w,x,ord[n].uid,seq))});")
 # o anexo é mostrado direto na rolagem, página a página em A4 (PDF via pdf.js, imagem direta)
 rep("function ajustaFolhas(){",
     """const PDFJS='https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/',anxCache={};
