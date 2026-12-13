@@ -1392,9 +1392,12 @@ const SDOP=['sdop','Sindicados presentes (assinam o termo)','ssel','',1];
 const respondido=v=>linhas(v.perguntas).every(l=>l.split('|')[1]?.trim())?'':'Cada linha precisa ter pergunta | resposta.';
 const antecInq=(c,v)=>{const m=c.s.pecas.filter(p=>p.id=='not_sindicado'&&(sdosDe(c.s).length<2||String(p.v.sdo)==String(v.sdo)));if(!m.length)return '';
  const n=m[m.length-1],e=oitivaCedo(D(n.ciencia||n.data));return c.d<e?`O sindicado deve ser notificado com 3 dias úteis de antecedência (notificação em ${br(D(n.ciencia||n.data))}). Inquirição a partir de ${br(e)}.`:''};
-const ordemInq=(c,v,grau)=>{const G={inq_sindicado:1,inq_testemunha:2,inq_ofendido:3};
- for(const p of c.s.pecas){const g=G[p.id];if(!g||g==grau)continue;const a=c.v.data+v.inicio,b=p.data+p.v.inicio;
-  if((g<grau&&b>a)||(g>grau&&b<a))return 'Ordem de inquirição: sindicado, depois testemunhas e, por último, ofendido ou denunciante.'}return ''};
+const hm=t=>{const m=/^(\d{1,2}):(\d{2})$/.exec(String(t||'').trim());return m?(+m[1])*60+(+m[2]):null};
+const INQ_IDS=['inq_sindicado','inq_testemunha','inq_ofendido'];
+const ordemInq=(c,v)=>{const a=hm(v.inicio),b=hm(v.fim),dia=c.v.data;if(a==null||b==null)return 'Informe o início e o término em horas e minutos.';if(b<=a)return 'O término precisa ser depois do início.';
+ for(const p of c.s.pecas){if(!INQ_IDS.includes(p.id)||p.uid==c.v.uid||p.data!=dia)continue;const x=hm(p.v&&p.v.inicio),y=hm(p.v&&p.v.fim);if(x==null||y==null)continue;
+  if(a<y&&x<b)return `Esse horário choca com outra inquirição do mesmo dia (${def(p.id)[2]}, das ${p.v.inicio} às ${p.v.fim}). Escolha outro horário.`}return ''};
+const horaLivre=(s,dia,uid)=>{const l=(s.pecas||[]).filter(p=>INQ_IDS.includes(p.id)&&p.data==dia&&p.uid!=uid).map(p=>[hm(p.v&&p.v.inicio),hm(p.v&&p.v.fim)]).filter(x=>x[0]!=null&&x[1]!=null),f=n=>String(Math.floor(n/60)).padStart(2,'0')+':'+String(n%60).padStart(2,'0');let a=9*60+30;for(let k=0;k<30;k++){const b=a+40;const c=l.find(x=>a<x[1]&&x[0]<b);if(!c)return [f(a),f(b)];a=c[1]+10}return ['10:00','10:40']};
 const certidao=(c,v,base,oque,ref)=>titulo('CERTIDÃO',c)+par(`Certifico que, em ${dt(base)}, decorreu o prazo concedido ${ref}, ${esc(v.resultado)} ${oque}.`)+par('Do que, para constar, lavrei o presente termo.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c);
 
 // [id, fase, nome, pré-requisitos, campos, texto, validação]
@@ -1576,7 +1579,7 @@ function abrirModalPeca(id,ed){if(!atual)return;sel_=id;pecaEd=ed||null;const d=
  if(d[4].some(c=>c[2]=='perg'))pqIniciaModal(ed);
  if(d[4].some(c=>c[2]=='anexos'))renderAnxPeca();
  for(const c of d[4])if(c[2]=='rich'){edAtivo='p'+c[0];const h=document.getElementById('n_p'+c[0]);if(ed&&h)h.innerHTML=rasc['p'+c[0]];montaEditor('p'+c[0])}
- if(!ed){const f=m.querySelector('form'),de=f.elements['data'];if(de&&!de.value)de.value=dataSug(atual);const pt=f.elements['pessoa'];if(pt&&id=='not_testemunha'){const us=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.pessoa)),q=tstPend(atual).find(x=>!us.includes(x))||(atual.tst||[]).map(String).find(x=>!us.includes(x));if(q!=null)pt.value=q}const tm=temaDe(atual);if(tm){const dc=f.elements['docs'];if(dc&&tm.docs&&['despacho','not_sindicado'].includes(id))dc.value=tm.docs}
+ if(!ed){const f=m.querySelector('form'),de=f.elements['data'];if(de&&!de.value)de.value=dataSug(atual);if(de&&id=='inq_sindicado'){const nn=atual.pecas.filter(x=>x.id=='not_sindicado').pop();if(nn){const e=iso(oitivaCedo(D(nn.ciencia||nn.data)));if(de.value<e)de.value=e}}if(de&&INQ_IDS.includes(id)){const hh=horaLivre(atual,de.value),fi=f.elements['inicio'],ff=f.elements['fim'];if(fi&&ff){fi.value=hh[0];ff.value=hh[1]}}const pt=f.elements['pessoa'];if(pt&&id=='not_testemunha'){const us=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.pessoa)),q=tstPend(atual).find(x=>!us.includes(x))||(atual.tst||[]).map(String).find(x=>!us.includes(x));if(q!=null)pt.value=q}const tm=temaDe(atual);if(tm){const dc=f.elements['docs'];if(dc&&tm.docs&&['despacho','not_sindicado'].includes(id))dc.value=tm.docs}
  const se=f.elements['sdo'];if(se){const usados=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.sdo));const q=sdosDe(atual).find(x=>!usados.includes(String(x)));if(q!=null)se.value=String(q)}}
  (m.querySelector('input,textarea,select,.ed-t'))?.focus()}
 function fechaModalPeca(){const m=document.getElementById('modal-peca');if(m)m.innerHTML='';pecaEd=null}
@@ -1894,7 +1897,7 @@ function exemplo(){
   const passo=(id,data,extra={})=>{const r=criar(s,id,data,{...padrao(id),...extra});if(typeof r=='string')throw Error(id+': '+r)};
   s.pecas.push({uid:Date.now()+Math.random(),id:'portaria',data:'2026-09-01',v:{},num:''});passo('capa','2026-09-03');passo('abertura','2026-09-03',{receb:'2026-09-02'});passo('despacho','2026-09-03');
   passo('not_sindicado','2026-09-04',{quando:'2026-09-14'});passo('com_cmt','2026-09-04',{dest:'1',quando:'2026-09-14'});passo('not_ofendido','2026-09-04',{quando:'2026-09-14',pessoa:'5'});
-  passo('inq_sindicado','2026-09-14',{inicio:'09:00'});passo('inq_testemunha','2026-09-14',{inicio:'10:00'});passo('inq_ofendido','2026-09-14',{pessoa:'5',inicio:'14:00'});
+  passo('inq_sindicado','2026-09-14',{inicio:'09:00',fim:'09:40'});passo('inq_testemunha','2026-09-14',{inicio:'10:00',fim:'10:40'});passo('inq_ofendido','2026-09-14',{pessoa:'5',inicio:'14:00',fim:'14:40'});
   passo('cert_defesa','2026-09-18');passo('enc_instrucao','2026-09-18');passo('desp_alegacoes','2026-09-18');passo('not_alegacoes','2026-09-21');achar(s,'not_alegacoes').ciencia='2026-09-21';
   passo('cert_alegacoes','2026-09-29');passo('relatorio','2026-09-29');passo('enc_trabalhos','2026-09-29');passo('remessa','2026-09-29');passo('solucao','2026-10-06');}
  empilha();atual=s;sel_=null;peca=null;ver()}
