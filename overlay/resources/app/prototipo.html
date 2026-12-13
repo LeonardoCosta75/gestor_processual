@@ -516,7 +516,7 @@ const UFS=['AC','AL','AP','AM','BA','CE','DF','ES','GO','MA','MT','MS','MG','PA'
 const cidUf=o=>{const m=String(o.cidade||'').match(/^(.*?)\s*[,-]\s*([A-Za-z]{2})$/);return o.uf?{c:o.cidade||'',u:o.uf}:m?{c:m[1],u:m[2].toUpperCase()}:{c:o.cidade||'',u:''}};
 const localOm=o=>{const {c,u}=cidUf(o);return u?c+', '+u:c};
 const cabOm=o=>[...[o.gc,o.gu,o.nomeCab===false?'':o.nome].map(x=>(x||'').trim().toUpperCase()),(o.hist||'').trim()].filter(x=>x&&!FIXAS.includes(x.toUpperCase()));
-db.om.forEach(o=>o.cab=cabOm(o));db.sind.forEach(o=>{o.cab=variaveis(o.cab);if(o.cabV!=2){const om=db.om.find(x=>x.id==o.om);if(om)o.cab=[...om.cab];o.cabV=2}});
+db.om.forEach(o=>o.cab=cabOm(o));db.sind.forEach(o=>{o.cab=variaveis(o.cab);const om=db.om.find(x=>String(x.id)==String(o.om));if(om)o.cab=[...om.cab];o.cabV=2});
 const POSTOS={'Oficiais-generais':{'Gen Ex':'General de Exército','Gen Div':'General de Divisão','Gen Bda':'General de Brigada'},
  'Oficiais':{Cel:'Coronel','Ten Cel':'Tenente-Coronel',Maj:'Major',Cap:'Capitão','1º Ten':'1º Tenente','2º Ten':'2º Tenente'},
  'Praças especiais':{'Asp Of':'Aspirante a Oficial',Cad:'Cadete',Al:'Aluno','Al Form':'Aluno de Formação'},
@@ -529,13 +529,18 @@ const opcoes=(grupos,atual)=>'<option value="">Selecione</option>'+Object.values
 function tipoPessoa(t){const bg=$('#bl-guerra');if(bg)bg.hidden=t=='civil';const bo=$('#bl-omv');if(bo)bo.hidden=t=='civil';const h=document.querySelector('#modal [name=tipo]');if(h)h.value=t;document.querySelectorAll('#modal [data-tp]').forEach(b=>{b.classList.toggle('on',b.dataset.tp==t);b.setAttribute('aria-pressed',b.dataset.tp==t)});$('#lposto').textContent=t=='civil'?'Pronome de tratamento':'Posto/Graduação';$('[name=posto]').innerHTML=opcoes(t=='civil'?PRONOMES:POSTOS);limpaErroP('posto')}
 const assinante=p=>p.tipo=='civil'?p.nome.toUpperCase():p.nome.toUpperCase()+' – '+p.posto;
 const nrmG=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toUpperCase().replace(/\./g,'');
+const ABREV_G={JR:'JUNIOR',JUN:'JUNIOR',FO:'FILHO',NT:'NETO',SNR:'SENIOR'};
+const quebraNome=n=>n.match(/[^\s-]+|[\s-]+/g)||[];
 function casaGuerra(nome,guerra){
- const nt=nome.trim().split(/\s+/),gt=(guerra||'').trim().split(/\s+/).filter(Boolean);if(!gt.length)return null;
- const r=(gi,ni)=>{if(gi==gt.length)return [];const g=nrmG(gt[gi]);if(!g)return r(gi+1,ni);
-  for(let j=ni;j<nt.length;j++){const n=nrmG(nt[j]);let t=null;if(n==g)t='w';else if(g.length==1&&n[0]==g)t='i';if(!t)continue;const resto=r(gi+1,j+1);if(resto)return [[j,t],...resto]}return null};
- return r(0,0)}
+ const nt=quebraNome(nome),idx=nt.map((t,k)=>/^[\s-]+$/.test(t)?-1:k).filter(k=>k>=0),gt=String(guerra||'').split(/[\s-]+/).filter(Boolean);
+ if(!gt.length)return null;
+ const igual=(g,n,pm)=>{g=nrmG(g);n=nrmG(n);if(!g)return null;if(n==g)return 'w';if(ABREV_G[g]&&n==ABREV_G[g])return 'w';if(g.length==1&&n[0]==g)return 'i';return null};
+ const ord=(gi,ni)=>{if(gi==gt.length)return [];for(let j=ni;j<idx.length;j++){const t=igual(gt[gi],nt[idx[j]]);if(!t)continue;const r=ord(gi+1,j+1);if(r)return [[idx[j],t],...r]}return null};
+ let m=ord(0,0);
+ if(!m){const usado=new Set();m=[];for(const g of gt){const j=idx.find(k=>!usado.has(k)&&igual(g,nt[k]));if(j!==undefined){usado.add(j);m.push([j,igual(g,nt[j])])}}if(!m.length)return null}
+ return m.map(([k,t])=>[k,t])}
 const negGuerra=p=>{const nome=nm(p).toUpperCase(),m=p.tipo!='civil'&&casaGuerra(nome,p.guerra);if(!m)return esc(nome);
- const mp=new Map(m);return nome.trim().split(/\s+/).map((t,k)=>{const x=mp.get(k);return x=='w'?`<b>${esc(t)}</b>`:x=='i'?`<b>${esc(t[0])}</b>${esc(t.slice(1))}`:esc(t)}).join(' ')};
+ const mp=new Map(m);return quebraNome(nome).map((t,k)=>{const x=mp.get(k);return x=='w'?`<b>${esc(t)}</b>`:x=='i'?`<b>${esc(t[0])}</b>${esc(t.slice(1))}`:esc(t)}).join('')};
 const nomeH=p=>esc(p.posto)+' '+negGuerra(p),assinanteH=p=>p.tipo=='civil'?esc(nm(p).toUpperCase()):negGuerra(p)+' – '+esc(p.posto);
 const srH=p=>(['Sra','Srta','Dra','Profª'].includes(p.posto)?'Sra ':'Sr ')+nomeH(p), minI=t=>t?t[0].toLowerCase()+t.slice(1):t;
 const aoA=p=>['Sra','Srta','Dra','Profª'].includes(p.posto)?'À':'Ao';
@@ -990,7 +995,7 @@ const dados=f=>Object.fromEntries([...new FormData(f)].map(([k,v])=>[k,v.trim()]
 const erro=(f,m)=>{f.querySelector('.erro').textContent=m};
 function salvarOm(f){const v=dados(f);
  if(!v.nome||!v.sigla||!v.cidade||!v.uf)return erro(f,'Informe o nome, a sigla, a cidade e a UF.');
- const o={sigla:v.sigla,cidade:v.cidade,uf:v.uf,gc:v.gc,gu:v.gu,nome:v.nome,nomeCab:!!v.nomeCab,hist:v.hist};o.cab=cabOm(o);if(modal.id)Object.assign(item(),o);else db.om.push({id:novoId(db.om),...o});salvo()}
+ const o={sigla:v.sigla,cidade:v.cidade,uf:v.uf,gc:v.gc,gu:v.gu,nome:v.nome,nomeCab:!!v.nomeCab,hist:v.hist};o.cab=cabOm(o);if(modal.id){Object.assign(item(),o);db.sind.filter(x=>String(x.om)==String(modal.id)).forEach(x=>{x.cab=[...o.cab]})}else db.om.push({id:novoId(db.om),...o});salvo()}
 function salvarP(f){const v=dados(f);v.tipo=v.tipo=='civil'?'civil':'militar';delete v.militar;const e={};
  if(v.nome)v.nome=v.nome.toUpperCase();if(v.guerra)v.guerra=v.guerra.toUpperCase();
  if(!v.posto)e.posto=v.tipo=='civil'?'Selecione o pronome de tratamento.':'Selecione o posto/graduação.';
