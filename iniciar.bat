@@ -1,6 +1,9 @@
 @echo off
-cd /d "%~dp0app-laravel" || (echo Rode instalar.bat primeiro. & exit /b 1)
+set RAIZ=%~dp0
+cd /d "%RAIZ%app-laravel" || (echo Rode instalar.bat primeiro. & exit /b 1)
 if not exist vendor\autoload.php (echo Laravel nao instalado. Rode instalar.bat primeiro. & exit /b 1)
+xcopy /E /I /Y "%RAIZ%overlay" "%RAIZ%app-laravel" >nul
+php artisan migrate --force >nul 2>&1
 cd public
 set ROUTER=..\vendor\laravel\framework\src\Illuminate\Foundation\resources\server.php
 if not exist "%ROUTER%" set ROUTER=index.php

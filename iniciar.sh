@@ -1,7 +1,11 @@
 #!/usr/bin/env bash
 # Inicia o sistema em http://127.0.0.1:8000 (só esta máquina acessa).
-cd "$(dirname "$0")/app-laravel" || { echo "Rode ./instalar.sh primeiro."; exit 1; }
+RAIZ="$(cd "$(dirname "$0")" && pwd)"
+cd "$RAIZ/app-laravel" || { echo "Rode ./instalar.sh primeiro."; exit 1; }
 [ -f vendor/autoload.php ] || { echo "Laravel não instalado. Rode ./instalar.sh primeiro."; exit 1; }
+# Copia as atualizações do projeto (git pull) para o sistema instalado
+cp -R "$RAIZ/overlay/." "$RAIZ/app-laravel/"
+php artisan migrate --force >/dev/null 2>&1
 # O roteador do Laravel espera ser executado de dentro da pasta public (igual ao "php artisan serve").
 cd public
 ROUTER=../vendor/laravel/framework/src/Illuminate/Foundation/resources/server.php
