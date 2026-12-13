@@ -1379,7 +1379,7 @@ const termoInq=(c,v,papel0,p0)=>{const papel=papel0=='sindicado'?'sindicado':['t
   ti=v.tinq&&pes(v.tinq),sp=papel=='sindicado'?[]:(v.sdop||[]).map(pes).filter(Boolean),
   quem=papel=='sindicado'?`${PAP[0]}, ${nomeH(p)}`:`${PAP[0]}, ${aoSr(p)} ${negGuerra(p)}`,
   pf=(v.perguntas||'').trim(),temFim=/algo mais a declarar/i.test(pf),
-  ass=['pelo sindicante',PAP[1],...(ti?['pela testemunha de inquirição']:[]),...(sp.length?[sp.length>1?'pelos sindicados':'pelo sindicado']:[])],
+  ass=['pelo sindicante',PAP[1],...(ti?['pela testemunha de inquirição, '+nomeH(ti)]:[]),...(sp.length?[sp.length>1?'pelos sindicados':'pelo sindicado']:[])],
   assT=ass.length>1?ass.slice(0,-1).join(', ')+' e '+ass[ass.length-1]:ass[0],
   as1=(n,r)=>`<br><br><br><br><br><p class="c ass"><b>${esc(n)}</b><br>${r}</p>`;
  let h=`<h4>TERMO DE INQUIRIÇÃO DE ${papel.toUpperCase()}</h4><br>`+par(`${termo(c.d)}, nesta cidade de ${esc(localOm(c.om))}, ${esc(loc)}, compareceu ${quem}${papel=='sindicado'?'':', '+qual}, ${COMP} foi <b>perguntado</b> se tem conhecimento do fato que deu origem à presente sindicância, instaurada com a ${portariaRef(c)}, ${artP(c.aut)=='a'?'da':'do'} ${srH(c.aut)}${c.aut.cargo?', '+esc(c.aut.cargo):''}, e seus anexos, os quais foram lidos, <b>respondeu que</b> sim. ${qa(pf)} ${temFim?'':'<b>Perguntado</b>, ainda, se tem algo mais a declarar, <b>respondeu que</b> não. '}E como nada mais disse, nem lhe foi perguntado, dou por encerrado o presente depoimento, iniciado às ${v.inicio||'__:__'} horas e terminado às ${v.fim||'__:__'} horas, que depois de lido e achado conforme, vai devidamente assinado ${assT}.`);
