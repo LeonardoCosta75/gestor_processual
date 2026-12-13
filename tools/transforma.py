@@ -49,7 +49,8 @@ const folhaDoc=(uid,html,cl='')=>{const d=document.createElement('article');d.cl
 async function paginasAnexo(w,an,uid,seq){
  const url='/api/anexos/'+an.arq,ok=()=>seq==pintaSeq&&w.isConnected,tit=esc(an.nome||'Anexo');
  const ph=folhaDoc(uid,`<p class="pg-ld">Carregando o anexo "${tit}"…</p>`,'pg-ld');w.append(ph);
- const poe=urls=>{if(!ph.isConnected)return;ph.replaceWith(...urls.map((u,i)=>folhaDoc(uid,`<img src="${u}" alt="${tit}, página ${i+1}">`)))};
+ const setPags=n=>{if(an.pags!=n){an.pags=n;try{if(typeof salvo=='function')salvo()}catch(e){}setTimeout(()=>{if(typeof pintaFolhas=='function')pintaFolhas()},0)}};
+ const poe=urls=>{setPags(urls.length);if(!ph.isConnected)return;ph.replaceWith(...urls.map((u,i)=>folhaDoc(uid,`<img src="${u}" alt="${tit}, página ${i+1}">`)))};
  if(anxCache[an.arq]){poe(anxCache[an.arq]);return}
  if(/^image\\//.test(an.mime||'')){anxCache[an.arq]=[url];poe([url]);return}
  try{const lib=await pdfjsCarga(),doc=await lib.getDocument(url).promise,urls=[];

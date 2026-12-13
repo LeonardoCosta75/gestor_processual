@@ -1417,7 +1417,7 @@ const despAlegAuto=(c,v)=>{const P=c.s.pecas||[],L=id=>P.filter(p=>p.id==id),sd=
 const fatosApurados=(c,P,v0)=>{
  const ins=['inq_sindicado','inq_testemunha','inq_ofendido'],L=P.filter(x=>ins.includes(x.id)).sort((x,y)=>ins.indexOf(x.id)-ins.indexOf(y.id)||(x.data>y.data)-(x.data<y.data));
  if(!L.length)return [];
- const v1=v0||{},fl=x=>{const t=flTxt([x]);return t?` (${t})`:''};
+ const v1=v0||{},fl=x=>` (\u0001${x.uid}\u0002)`;
  const frases=L.map((x,ix)=>{const v=x.v||{},sdoP=x.id=='inq_sindicado',pe=sdoP?(pes(v.sdo)||c.sdo):pes(v.pessoa);if(!pe)return '';
   const papel=sdoP?'sindicado':['testemunha','ofendido','denunciante'].includes(v.tipoInq)?v.tipoInq:(x.id=='inq_ofendido'?'ofendido':'testemunha'),f=artP(pe)=='a',o=f?'a':'o',
    rot={testemunha:'a testemunha',ofendido:f?'a ofendida':'o ofendido',denunciante:f?'a denunciante':'o denunciante',sindicado:f?'a sindicada':'o sindicado'}[papel],
@@ -1428,11 +1428,13 @@ const fatosApurados=(c,P,v0)=>{
   const partes=[...resp,ult].filter(Boolean);
   const rotD=rot.replace(/^a /,'da ').replace(/^o /,'do '),con=ix==0?'na inquirição':'Assim como a partir da inquirição';
   return `${con} ${rotD} ${nomeH(pe)}${fl(x)}${v.data||x.data?', em '+simples(D(x.data)):''}, ${partes.length?partes.join('; '):'prestou suas declarações'}.`}).filter(Boolean);
- if(v1.conc=='acid'){const an1=P.filter(x=>x.id=='anexo').sort((a,b)=>(a.k||0)-(b.k||0))[0],nA=((c.s.anexos||[])[0]||{}).nome,og=soTxt(v1.origem)?soTxt(v1.origem).replace(/[\s.;,]+$/,''):(nA?'em '+String(nA).replace(/[\s.;,]+$/,''):''),fo=an1?flTxt([an1]):'';
+ if(v1.conc=='acid'){const an1=P.filter(x=>x.id=='anexo').sort((a,b)=>(a.k||0)-(b.k||0))[0],nA=((c.s.anexos||[])[0]||{}).nome,og=soTxt(v1.origem)?soTxt(v1.origem).replace(/[\s.;,]+$/,''):(nA?'em '+String(nA).replace(/[\s.;,]+$/,''):''),fo=an1?`\u0001${an1.uid}\u0002`:'';
   frases.push(`Constatou-se que o acidente ocorreu durante o cumprimento das atividades funcionais do militar, em horário e local de serviço, no desempenho de atividade autorizada e supervisionada. Verificou-se, também, que o acidente foi comunicado, por escrito, dentro do prazo previsto no § 2º, do art. 103, da Portaria DGP/C Ex nº 461, de 20 de setembro de 2023 (EB30-IR-20.016 — Instruções Reguladoras sobre Perícias Médicas e Acidentes em Serviço no Exército)${og?', conforme '+esc(og.replace(/^(no|na|em)\s+/i,''))+(fo?' ('+fo+')':''):''}.`)}
  return frases};
 const soTxt=h=>String(h||'').replace(/<\/p>\s*<p[^>]*>/gi,' ').replace(/<br\s*\/?>/gi,' ').replace(/<[^>]*>/g,'').replace(/&nbsp;/g,' ').replace(/\s+/g,' ').trim();
 const FUND_PAD='nos termos do item a), inciso I, do § 1º, do Art. 103 da Portaria DGP/C Ex nº 461, de 20 de setembro de 2023 (EB30-IR-20.016)',ORIGEM_PAD='no DIEx Simplificado nº 6422-DA/GabCmtEx, de 11 de setembro de 2025, do Sr Cel FULANO DE TAL, da Divisão Administrativa do Gabinete do Comando Exemplo';
+const flMarc=(h,P,refs)=>String(h).replace(/\u0001([^\u0002]*)\u0002/g,(m,u)=>{const t=flTxt(u.split(',').map(i=>P.find(x=>String(x.uid)==i)).filter(Boolean));if(refs)refs.push({o:t,u:u});return t||'fl'});
+const flRefs=(h,P,refs)=>{if(!refs||!refs.length)return h;let cur=0;for(const r of refs){const i=h.indexOf(r.o,cur);if(i<0)continue;const t=flTxt(String(r.u).split(',').map(id=>P.find(x=>String(x.uid)==id)).filter(Boolean));if(!t)continue;h=h.slice(0,i)+t+h.slice(i+r.o.length);cur=i+t.length}return h};
 const relConcl=(c,v)=>{
  if(v.conc!='acid'&&v.conc!='nacid')return [];
  const P=c.s.pecas||[],sd=(c.sdos||[]).filter(Boolean),dp=P.filter(p=>p.id=='despacho')[0],fato=v.fato||(dp&&dp.v&&dp.v.fato)||'',fund=soTxt(v.fund),
@@ -1451,7 +1453,7 @@ const relatorioAuto=(c,v)=>{
  partes=[dx.length?'documentos expedidos e recebidos'+fl(dx):'',inq.length?'inquirições procedidas'+fl(inq):''].filter(Boolean),
  dilig=`Com o escopo de reunir novos elementos probatórios que pudessem esclarecer o fato objeto da presente sindicância, este encarregado houve por bem diligenciar${L('despacho').length?' conforme despacho'+despFl:''}${partes.length?', tendo sido procedidas as seguintes diligências: '+partes.join(' e '):''}.`,
  garantia=sd.length?par(`Foi assegurado ${sd.length>1?'aos sindicados':'ao sindicado'} o direito ao contraditório e à ampla defesa, conforme preconizado nas Instruções Gerais para a Elaboração de Sindicância no Âmbito do Exército Brasileiro — EB-10-IG-09.001.`):'',
- expo=(()=>{const ini='Da análise de todas as peças que compõem a presente sindicância, restou apurado que:',h=(v.expo||'').replace(/<[^>]*>|&nbsp;/g,'').trim()?psR(v.expo):fatosApurados(c,P,v).map(par).join('');if(!h)return par(ini)+par('<i>[Descreva aqui os fatos apurados: data, hora e local, quem estava envolvido, como ocorreu, o socorro prestado e o que as inquirições esclareceram.]</i>');const m=h.match(/^\s*<p[^>]*>([\s\S]*?)<\/p>/);return m?par(ini+' '+m[1].replace(/^\s+/,''))+h.slice(m[0].length):par(ini)+h})();
+ expo=(()=>{const ini='Da análise de todas as peças que compõem a presente sindicância, restou apurado que:',h=(v.expo||'').replace(/<[^>]*>|&nbsp;/g,'').trim()?flRefs(psR(v.expo),P,v.flRef):flMarc(fatosApurados(c,P,v).map(par).join(''),P);if(!h)return par(ini)+par('<i>[Descreva aqui os fatos apurados: data, hora e local, quem estava envolvido, como ocorreu, o socorro prestado e o que as inquirições esclareceram.]</i>');const m=h.match(/^\s*<p[^>]*>([\s\S]*?)<\/p>/);return m?par(ini+' '+m[1].replace(/^\s+/,''))+h.slice(m[0].length):par(ini)+h})();
  const concl=(v.concTxt||'').replace(/<[^>]*>|&nbsp;/g,'').trim()?psR(v.concTxt):(relConcl(c,v).map(par).join('')||par('<i>[Redija a conclusão do relatório.]</i>'));
  return `<h4>RELATÓRIO</h4><br>`+H('I - INTRODUÇÃO')+par(intro)+H('II – DILIGÊNCIAS REALIZADAS')+par(dilig)+H('III – PARTE EXPOSITIVA')+garantia+expo+H('IV – PARTE CONCLUSIVA')+concl+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c)};
 const certidao=(c,v,base,oque,ref)=>titulo('CERTIDÃO',c)+par(`Certifico que, em ${dt(base)}, decorreu o prazo concedido ${ref}, ${esc(v.resultado)} ${oque}.`)+par('Do que, para constar, lavrei o presente termo.')+`<p class="c k">${esc(localOm(c.om))}, ${simples(c.d)}.</p>`+doSind(c);
@@ -1587,6 +1589,7 @@ function gerar(f){const v=dados(f);let data=v.data;delete v.data;if(sel_=='abert
  for(const c of def(sel_)[4])if(c[2]=='anexos')v[c[0]]=pAnx.map(a=>({...a}));
  for(const c of def(sel_)[4])if(c[2]=='tsel'||c[2]=='ssel')v[c[0]]=[...f.querySelectorAll('input[name="'+c[0]+'"]:checked')].map(x=>x.value);
  for(const c of def(sel_)[4])if(c[2]=='rich'){const h=rasc['p'+c[0]]||'';if(!c[4]&&!h.replace(/<[^>]*>|&nbsp;|\s/g,''))return erro(f,'Escreva o texto do '+def(sel_)[2].toLowerCase()+'.');v[c[0]]=h}
+ if(sel_=='relatorio')v.flRef=relRefs.slice();
  const r=pecaEd?atualizar(atual,pecaEd,data,v):criar(atual,sel_,data,v);if(typeof r=='string')return erro(f,r);const sg=seguir&&!pecaEd;seguir=0;fechaModalPeca();peca=r;rolarPara=r.uid;ver();if(sg){const n=proxPeca(atual);if(n)abrirPeca(n[0])}}
 function entrada([n,r,t,padrao='',_o,ops]){
  if(t=='sel')return `<label>${r}</label><select name="${n}">${(ops||[]).map(([v,x])=>`<option value="${v}"${v==padrao?' selected':''}>${esc(x)}</option>`).join('')}</select>`;
@@ -1654,13 +1657,14 @@ function abrirModalPeca(id,ed){if(!atual)return;sel_=id;pecaEd=ed||null;const d=
  const se=f.elements['sdo'];if(se){const usados=atual.pecas.filter(x=>x.id==id).map(x=>String(x.v.sdo));const q=sdosDe(atual).find(x=>!usados.includes(String(x)));if(q!=null)se.value=String(q)}}
  if(id=='relatorio')relModal(m.querySelector('form'),!ed);
  (m.querySelector('input,textarea,select,.ed-t'))?.focus()}
-function relModal(f,novo){if(!f)return;
+let relRefs=[];
+function relModal(f,novo){if(!f)return;relRefs=(pecaEd&&pecaEd.v&&pecaEd.v.flRef)||[];
  const ped=(k)=>document.getElementById('n_p'+k);
  const val=()=>({conc:f.elements['conc'].value,ind:f.elements['ind']?f.elements['ind'].value:undefined,indic:(ped('indic')||{}).innerText||'',fund:(ped('fund')||{}).innerText||'',fato:(f.elements['fato']||{}).value||'',origem:(ped('origem')||{}).innerText||''}),
   gera=()=>{const v=val(),cx=contexto(atual,{id:'relatorio',data:(f.elements['data']||{}).value||iso(new Date()),v,uid:pecaEd?pecaEd.uid:0});return {expo:fatosApurados(cx,atual.pecas||[],v),concTxt:relConcl(cx,v)}},
   vazio=el=>!el.innerText.replace(/\s/g,''),
   html=l=>l.map(t=>`<p>${t}</p>`).join(''),
-  poe=(k,l)=>{const el=ped(k);if(!el)return;el.innerHTML=html(l);el.dataset.auto=el.innerHTML;edSync('p'+k)},
+  poe=(k,l)=>{const el=ped(k);if(!el)return;let refs=null;if(k=='expo'){refs=[];relRefs=refs}el.innerHTML=html(l.map(t=>flMarc(t,atual.pecas,refs)));el.dataset.auto=el.innerHTML;edSync('p'+k)},
   atualiza=(forca)=>{const g=gera();for(const k of ['expo','concTxt']){const el=ped(k);if(!el)continue;const suja=!vazio(el)&&el.innerHTML!==el.dataset.auto;if(!suja||forca)poe(k,g[k]);else if(k=='concTxt'&&(el.dataset.q!=='1')){el.dataset.q='1';confirmaDlg('Substituir o texto editado?','Você alterou a conclusão. Deseja trocá-la pelo texto gerado para a opção escolhida? As suas alterações serão perdidas.','Substituir',()=>{el.dataset.q='';poe(k,g[k])},()=>{el.dataset.q=''})}}};
  if(novo){const tm=temaDe(atual),o=ped('origem'),fu=ped('fund');if(o&&vazio(o)){o.innerHTML='<p>'+ORIGEM_PAD+'</p>';edSync('porigem')}if(fu&&vazio(fu)){fu.innerHTML='<p>'+esc((tm&&tm.fund)||FUND_PAD)+'</p>';edSync('pfund')}atualiza(true)}else{const g=gera();for(const k of ['expo','concTxt']){const el=ped(k);if(el&&vazio(el))poe(k,g[k])}}
  f.querySelectorAll('[name=conc],[name=ind],[name=fato]').forEach(e=>e.addEventListener('change',()=>atualiza(false)));let tmr;['fund','indic','origem'].forEach(k=>{const e2=ped(k);if(e2)e2.addEventListener('input',()=>{clearTimeout(tmr);tmr=setTimeout(()=>atualiza(false),400)})})}
@@ -1745,7 +1749,8 @@ const folhaDoc=(uid,html,cl='')=>{const d=document.createElement('article');d.cl
 async function paginasAnexo(w,an,uid,seq){
  const url='/api/anexos/'+an.arq,ok=()=>seq==pintaSeq&&w.isConnected,tit=esc(an.nome||'Anexo');
  const ph=folhaDoc(uid,`<p class="pg-ld">Carregando o anexo "${tit}"…</p>`,'pg-ld');w.append(ph);
- const poe=urls=>{if(!ph.isConnected)return;ph.replaceWith(...urls.map((u,i)=>folhaDoc(uid,`<img src="${u}" alt="${tit}, página ${i+1}">`)))};
+ const setPags=n=>{if(an.pags!=n){an.pags=n;try{if(typeof salvo=='function')salvo()}catch(e){}setTimeout(()=>{if(typeof pintaFolhas=='function')pintaFolhas()},0)}};
+ const poe=urls=>{setPags(urls.length);if(!ph.isConnected)return;ph.replaceWith(...urls.map((u,i)=>folhaDoc(uid,`<img src="${u}" alt="${tit}, página ${i+1}">`)))};
  if(anxCache[an.arq]){poe(anxCache[an.arq]);return}
  if(/^image\//.test(an.mime||'')){anxCache[an.arq]=[url];poe([url]);return}
  try{const lib=await pdfjsCarga(),doc=await lib.getDocument(url).promise,urls=[];
