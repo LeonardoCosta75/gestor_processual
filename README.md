@@ -53,3 +53,7 @@ Ao anexar na portaria, o arquivo é enviado na hora para o disco. Anexos removid
 ## Indo para um servidor
 
 No `.env`, troque `DB_CONNECTION` para `pgsql` e informe a conexão; rode `php artisan migrate`. Aponte o disco de anexos para um volume com backup. O código não muda.
+
+## Desenvolvimento
+
+O protótipo original está em `fonte/sindicancia-teste.html`. Após editá-lo, rode `./tools/sincronizar.sh` para gerar a versão do Laravel. Veja `CLAUDE.md` para as regras do projeto.
