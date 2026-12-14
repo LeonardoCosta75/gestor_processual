@@ -9,6 +9,11 @@ Sistema de apoio a processos de sindicância do Exército, em protótipo de arqu
 - `overlay/`: arquivos aplicados sobre o Laravel (rotas, controller, models, migration).
 - `instalar.sh` / `iniciar.sh`: instalam o Laravel em `app-laravel/` e sobem o sistema. `tools/mock.php`: servidor PHP simulado das rotas para testes sem Laravel (`php -S 127.0.0.1:8765 tools/mock.php`).
 
+## Leia antes de alterar
+- `docs/ARQUITETURA.md`: como o código é organizado (peças, numeração, temas, exportação, Laravel).
+- `docs/DECISOES.md`: regras e escolhas do usuário, que devem ser respeitadas.
+- `docs/HISTORICO.md`: o que foi feito, em ordem, e as pendências conhecidas.
+
 ## Regras
 - **Nunca usar dados reais** (nomes, saúde, PDFs de processos). Testes e exemplos só com dados fictícios (CICRANO DE SOUZA, TESTEMUNHA UM, FULANO DE TAL…).
 - Nunca versionar `app-laravel/`, `*.sqlite`, `*.bak` (já no `.gitignore`).
