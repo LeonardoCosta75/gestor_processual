@@ -24,5 +24,6 @@ Sistema de apoio a processos de sindicância do Exército, em protótipo de arqu
 ## Fluxo de trabalho
 1. Editar `fonte/sindicancia-teste.html`.
 2. `./tools/sincronizar.sh`
-3. `./iniciar.sh` e recarregar com Cmd+Shift+R.
-4. Commit e push.
+3. `python3 testes/rodar.py --rapido` (asserções) e, antes de commits grandes, `python3 testes/rodar.py` (tudo). Ver `testes/README.md`.
+4. `./iniciar.sh` e recarregar com Cmd+Shift+R.
+5. Commit e push.

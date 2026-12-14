@@ -45,7 +45,7 @@ Protótipo de teste para montar processos de sindicância: painel com prazos e s
 - `53dc181` fonte do protótipo, `tools/sincronizar.sh`, mock e `CLAUDE.md` no repositório, para continuar no VS Code.
 
 ## Como foi testado
-Testes automáticos em Python com navegador sem interface (Playwright) rodados no ambiente do Claude: fluxo de peças, numeração, anexos, temas, normas, modelos, marca de minuta, PDF/docx, testemunha, prorrogação. **Esses scripts não estão no repositório** (eram arquivos soltos no ambiente). Se quiser testes no VS Code, será preciso recriá-los. O servidor simulado `tools/mock.php` reproduz as rotas do Laravel para testar sem o framework.
+Durante o desenvolvimento, scripts em Python com Playwright rodavam a cada mudança (fluxo de peças, numeração, anexos, temas, normas, modelos, marca de minuta, PDF/docx, testemunha, prorrogação). Em 14/12 eles foram trazidos para o repositório em `testes/` (34 scripts de fumaça em `testes/regressao/` e 12 testes com asserções em `testes/test_nucleo.py`), com executor `testes/rodar.py`. Ver `testes/README.md` para o que cobrem e o que não cobrem. O servidor simulado `tools/mock.php` reproduz as rotas do Laravel para testar sem o framework.
 
 ## Pendências e riscos conhecidos
 - O **Laravel real nunca rodou de ponta a ponta** no ambiente de desenvolvimento (sem instalação de pacotes). Foi escrito e testado contra o mock. Se `./iniciar.sh` falhar, a mensagem de erro dirá onde.

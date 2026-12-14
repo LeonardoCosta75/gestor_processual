@@ -1,0 +1,25 @@
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from _comum import URL, SAIDA
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); pg=b.new_page(viewport={'width':1400,'height':1100})
+    pg.on('pageerror',lambda e:print('PE',e))
+    pg.goto(URL); pg.wait_for_timeout(600)
+    pg.evaluate("exemplo()"); pg.wait_for_timeout(500)
+    pg.evaluate("atual.tema='1';atual.sdos=['3'];atual.tst=['4','5'];Object.assign(db.pes.find(x=>x.id==5),{secao:'Seç Sv Ge',omv:'1',nasc:'2002-03-13',ecivil:'solteiro',pai:'Fulano de Tal',mae:'Beltrana de Tal',resid:'no Condomínio Exemplo, casa 1',ident:'0000000000 MD/EB',grauext:'soldado engajado'});ver();abrirModalPeca('inq_testemunha')"); pg.wait_for_timeout(400)
+    print('n',pg.evaluate("pq.length"), pg.evaluate("[...document.querySelectorAll('#modal-peca [name=tipoInq] option')].map(o=>o.value)"))
+    pg.select_option('#modal-peca [name=tipoInq]','denunciante'); pg.wait_for_timeout(200)
+    print('den',pg.evaluate("pq.length"))
+    pg.select_option('#modal-peca [name=tipoInq]','testemunha'); pg.wait_for_timeout(200)
+    pg.evaluate("pqMove(1,-1);pqAdd()"); pg.fill('#pq_l .pq-i:last-child input','se tem fotografias do local')
+    pg.evaluate("pq.forEach((x,i)=>{x.r='resposta '+(i+1)});pqRender();pqSync()")
+    pg.select_option('#modal-peca [name=temaT]',''); pg.wait_for_timeout(300)   # deve pedir confirmação
+    print('confirm',pg.evaluate("!!document.getElementById('conf-ex')"))
+    pg.click('#conf-n'); pg.wait_for_timeout(200)
+    print('mantido',pg.evaluate("[pq.length, document.querySelector('#modal-peca [name=temaT]').value]"))
+    pg.evaluate("const f=document.querySelector('#modal-peca form');f.elements['pessoa'].value='5';f.elements['data'].value='2026-09-14';f.elements['inicio'].value='11:00';f.elements['fim'].value='11:35'")
+    pg.click('#modal-peca [data-ok] >> nth=0'); pg.wait_for_timeout(1500)
+    print('erro',pg.evaluate("(document.querySelector('#modal-peca .erro')||{}).textContent"))
+    print(pg.evaluate("(()=>{const e=[...document.querySelectorAll('[data-uid=\"'+peca.uid+'\"] .folha-p')][0];return [...e.querySelectorAll('text')].map(t=>t.textContent).join(' ').slice(0,700)})()"))
+    pg.evaluate("abrirModalPeca('inq_testemunha',peca)"); pg.wait_for_timeout(300)
+    print('edit',pg.evaluate("[pq.length,pq[0].r]"))
+    pg.screenshot(path=SAIDA+'/pq.png')

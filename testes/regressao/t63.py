@@ -1,0 +1,27 @@
+import sys, os; sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')); from _comum import URL, SAIDA
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(); g=b.new_page(viewport={'width':1400,'height':900}); e=[]; g.on('pageerror',lambda x:e.append(str(x)))
+    g.goto(URL); g.evaluate("localStorage.clear()"); g.reload(); g.evaluate('exemplo()'); g.evaluate("ir('Painel')")
+    g.click('nav >> text="Portarias"'); g.wait_for_timeout(300)
+    print('linhas:',g.locator('.tport tbody tr').count(), g.locator('.tport tbody tr').first.inner_text().replace('\t',' | ')[:150])
+    g.screenshot(path=SAIDA+'/q1.png')
+    g.hover('[aria-label="Criar portaria"]'); g.click('[aria-label="Criar portaria"]'); g.wait_for_timeout(500)
+    print('abas:',g.locator('#nova .aba').all_inner_texts(),'visiveis',g.evaluate("[...document.querySelectorAll('#nova .grupo')].filter(x=>x.offsetParent).length"))
+    g.click('#nova >> text="Salvar"'); g.wait_for_timeout(300)
+    print('erro -> aba',g.evaluate("abaPort"),g.locator('#nova .aba.inv').all_inner_texts())
+    g.screenshot(path=SAIDA+'/q2.png')
+    def aba(i): g.evaluate(f'irAba({i})')
+    aba(0); g.select_option('#n_om','1'); aba(1); g.fill('#n_nup','00000.000500/2026-00')
+    aba(1); g.fill('#n_portaria','019'); g.fill('#n_secao','Ap Jur'); g.fill('#n_data','2026-10-01')
+    aba(2); g.select_option('#n_aut',index=1); g.select_option('#n_sdt',index=1)
+    aba(3); g.fill('#n_assunto','Instauração de sindicância'); g.evaluate("document.querySelector('#n_texto').innerText='Texto da portaria.';document.querySelector('#n_texto').dispatchEvent(new Event('input',{bubbles:true}))")
+    g.screenshot(path=SAIDA+'/q3.png')
+    g.click('#nova >> text="Salvar"'); g.wait_for_timeout(800)
+    print('modal fechou:',g.locator('#modal-port .fundo').count()==0,'sinds',g.evaluate("db.sind.length"),'atual',g.evaluate("!!atual"),e)
+    # editar pela lista
+    g.click('nav >> text="Portarias"'); g.wait_for_timeout(300)
+    print('linhas apos:',g.locator('.tport tbody tr').count())
+    g.locator('.tport tbody tr').first.locator('[aria-label="Editar"]').click(); g.wait_for_timeout(400)
+    print('edit titulo:',g.inner_text('#modal-port h2'),g.input_value('#n_nup'))
+    g.keyboard.press('Escape'); print('esc fecha:',g.locator('#modal-port .fundo').count()==0)
